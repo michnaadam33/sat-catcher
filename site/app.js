@@ -50,6 +50,8 @@ const MODE_SUFFIX = /[\s_-]+(FSK|GFSK|GMSK|LoRa|BPSK|AFSK)$/i;
 function constellationOf(name, meta) {
   const own = meta[name]?.constellation;
   if (own) return own;
+  if (/^surv/i.test(name)) return 'Surveillance'; // TinyGS listening modes, e.g. Surv_CSTP_261114_A
+  if (/^unknown$/i.test(name)) return 'Unknown';
   const n = name.replace(MODE_SUFFIX, '').trim();
   let c;
   const shortCode = n.match(/^([A-Z]{1,3}-\d+)[A-Z]?$/); // short code with a number: ET-001A

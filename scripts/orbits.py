@@ -29,7 +29,7 @@ UA = {"User-Agent": "sat-catcher-orbits (GitHub Action)"}
 REFRESH_H = 20
 MODE_SUFFIX = re.compile(r"[\s_-]+(FSK|GFSK|GMSK|LORA|BPSK|AFSK)$", re.I)
 # TinyGS listening modes, not satellites
-NOT_SATELLITES = re.compile(r"^(Surve|Surveillance)", re.I)
+NOT_SATELLITES = re.compile(r"^(Surv[\w-]*|unknown)$", re.I)
 
 
 def now_utc():
@@ -144,9 +144,12 @@ def main():
     prev_sats = {s["name"]: s for s in prev.get("sats", [])}
     fetched = prev.get("tle_fetched")
     stale = not fetched or now - parse_iso(fetched) > timedelta(hours=REFRESH_H)
-    unknown = [n for n in names if n not in prev_sats and n not in prev.get("unmatched", [])]
+    # names looked up in a catalog at least once (older orbits.json files lack this list)
+    checked = set(prev.get("checked", []))
+    unknown = [n for n in names if n not in prev_sats and n not in checked]
     changed_map = any(prev_sats.get(n, {}).get("norad") != int(v) for n, v in sat_map.items() if n in names)
-    refresh = stale or changed_map or (unknown and (not fetched or now - parse_iso(fetched) > timedelta(hours=2)))
+    recent_fetch = fetched and now - parse_iso(fetched) < timedelta(hours=2)
+    refresh = stale or changed_map or "checked" not in prev or (unknown and not recent_fetch)
 
     sats = {}
     unmatched = []
@@ -193,8 +196,9 @@ def main():
                 else:
                     unmatched.append(n)
             fetched = iso(now)
+            checked = set(names)
     else:
-        print("TLEs are fresh, only computing distances")
+        print(f"TLEs are fresh, only computing distances (not looked up yet: {unknown})")
         sats = {n: prev_sats[n] for n in names if n in prev_sats}
         unmatched = [n for n in names if n not in sats]
 
@@ -238,6 +242,7 @@ def main():
             key=lambda s: s["name"],
         ),
         "unmatched": sorted(unmatched),
+        "checked": sorted(checked & set(names)),
         "record_distance": record,
         "distances": distances,
     }

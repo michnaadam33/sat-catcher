@@ -1,6 +1,6 @@
 {
   "_help": "Edited by hand. power_dbm = satellite transmit power; constellation = override of the automatic grouping. _constellations: values shared by a whole constellation; _aliases: rename a computed constellation.",
-  "_aliases": { "Surve": "Surveillance" },
+  "_aliases": {},
   "_constellations": {},
   "Orbital Temple": { "constellation": "Orbital Temple" }
 }
