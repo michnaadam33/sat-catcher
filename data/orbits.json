@@ -1,0 +1,16 @@
+{
+ "updated": "2026-12-02T20:07:30Z",
+ "tle_fetched": "2026-12-02T20:07:30Z",
+ "station": {
+  "lat": 50.02,
+  "lon": 19.91,
+  "alt": 220
+ },
+ "sats": [],
+ "unmatched": [
+  "Norby-2",
+  "Orbital Temple"
+ ],
+ "record_distance": null,
+ "distances": {}
+}
