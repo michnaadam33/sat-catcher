@@ -48,6 +48,30 @@ Z przetwornicy LM2596S-ADJ w skrzynce stacji ustawionej na **5 V** → pin **5V*
 (dalej regulator 3,3 V na płytce). Kondensator ~470 µF przy płytce (Wi-Fi pobiera impulsy prądu).
 Nie podłączaj jednocześnie USB i zasilania 5V z przetwornicy.
 
+## Strona
+
+Statyczny HTML/CSS/JS w `site/`, bez frameworka. Workflow `pages.yml` składa `site/` + `data/`
+i publikuje na GitHub Pages (Settings → Pages → Source: **GitHub Actions**).
+
+Podgląd lokalny (z katalogu repo):
+
+```sh
+python3 -m http.server 8000
+# http://localhost:8000/site/        — prawdziwe dane
+# http://localhost:8000/site/?demo   — dane przykładowe (data/sample/stats.json)
+```
+
+Ręcznie uzupełniane pliki:
+
+- `data/sat_meta.json` — moc nadawania (`power_dbm`) i wyjątki konstelacji (`constellation`):
+  `{"Tianqi-16": {"power_dbm": 22}, "_constellations": {"Tianqi": {"power_dbm": 22}}, "_aliases": {"Surve": "Surveillance"}}`
+- `data/supported.json` (opcjonalnie) — lista satelitów wspieranych przez TinyGS (`["Tianqi-16", ...]`),
+  powiększa mianownik kolekcji.
+- `site/img/` — zdjęcia (opis w `site/img/README.md`); opisy sprzętu w `site/index.html`.
+
+Konstelacja = nazwa bez końcowego numeru/litery (`Tianqi-16`→`Tianqi`, `ET-001A`→`ET-001`,
+`SNIPE B`→`SNIPE`, `Norby-2 FSK`→`Norby`).
+
 ## Format `data/stats.json`
 
 ```json

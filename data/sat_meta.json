@@ -1,0 +1,6 @@
+{
+  "_help": "Ręcznie uzupełniane: power_dbm = moc nadawania satelity, constellation = wyjątek od automatycznego grupowania. _constellations: wartości wspólne dla całej konstelacji, _aliases: zmiana nazwy wyliczonej konstelacji.",
+  "_aliases": { "Surve": "Surveillance" },
+  "_constellations": {},
+  "Orbital Temple": { "constellation": "Orbital Temple" }
+}
