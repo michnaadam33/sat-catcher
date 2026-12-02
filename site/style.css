@@ -149,6 +149,15 @@ tr.missing td { color: var(--text-2); }
 .record .val { font-size: 1.4rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .record .sub { font-size: .9rem; }
 
+/* przeloty i mapa */
+.sub-h { margin-top: 24px; }
+#passes tr.now td { background: var(--accent-soft); }
+.live { color: var(--good); font-weight: 600; }
+#map { height: 380px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-2); z-index: 0; }
+.leaflet-tooltip.sat-label { background: transparent; border: 0; box-shadow: none; color: #0b2545; font-weight: 600; text-shadow: 0 0 3px #fff, 0 0 3px #fff; padding: 0 4px; }
+.leaflet-tooltip.sat-label::before { display: none; }
+@media (max-width: 520px) { #map { height: 300px; } }
+
 /* sprzęt */
 .hw-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
 .hw { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; box-shadow: var(--shadow); }

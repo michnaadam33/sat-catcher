@@ -230,20 +230,26 @@ function setupCollectionUi(coll) {
 }
 
 const RECENT_SHOWN = 10;
-function renderRecent(stats, all = false) {
+function distCell(orbits, r) {
+  const d = orbits?.distances?.[`${r.t}|${r.sat}`];
+  return d ? `<span title="elewacja ${fmtNum(d.el)}°">${nf.format(Math.round(d.km))}</span>` : '–';
+}
+
+function renderRecent(stats, orbits, all = false) {
   const rows = (stats.recent ?? []).slice(0, all ? undefined : RECENT_SHOWN);
   const more = $('#recent-more');
   const total = stats.recent?.length ?? 0;
   more.hidden = all || total <= RECENT_SHOWN;
   more.textContent = `Pokaż wszystkie (${total})`;
-  more.onclick = () => renderRecent(stats, true);
+  more.onclick = () => renderRecent(stats, orbits, true);
   $('#recent tbody').innerHTML = rows.map((r) => `<tr>
     <td title="${esc(new Date(r.t).toLocaleString('pl-PL'))}">${fmtDateTime(r.t)}</td>
     <td>${esc(r.sat)}</td>
     <td class="r">${fmtNum(r.rssi)}</td>
     <td class="r">${fmtNum(r.snr)}</td>
     <td class="r">${r.len}</td>
-  </tr>`).join('') || '<tr><td colspan="5" class="muted">Jeszcze nie odebrano żadnego pakietu.</td></tr>';
+    <td class="r">${distCell(orbits, r)}</td>
+  </tr>`).join('') || '<tr><td colspan="6" class="muted">Jeszcze nie odebrano żadnego pakietu.</td></tr>';
 }
 
 // ------------------------------------------------------------- wykres dzienny
@@ -357,7 +363,7 @@ async function main() {
     return;
   }
   const [meta, supported, orbits] = await Promise.all([
-    getJson('sat_meta.json', true), getJson('supported.json', true), getJson('orbits.json', true),
+    getJson('sat_meta.json', true), getJson('supported.json', true), getJson(DEMO ? 'sample/orbits.json' : 'orbits.json', true),
   ]);
   const coll = buildCollection(stats, meta ?? {}, supported);
 
@@ -367,10 +373,11 @@ async function main() {
   renderGroups(coll);
   renderFlat(coll);
   setupCollectionUi(coll);
-  renderRecent(stats);
+  renderRecent(stats, orbits);
   renderDaily(stats);
   renderRecords(stats, coll, orbits);
-  window.__site = { stats, coll, orbits }; // dla kolejnych modułów (przeloty, mapa)
+  window.__site = { stats, coll, orbits }; // dla orbits.js (przeloty, mapa)
+  window.dispatchEvent(new Event('site-ready'));
 }
 
 main();

@@ -7,7 +7,7 @@ Monitor mojej stacji [TinyGS](https://tinygs.com) **KRK_RUCZAJ_433** (433 MHz, K
 - `site/` — statyczna strona (GitHub Pages): kolekcja złapanych satelitów, ostatnie pakiety,
   wykresy, rekordy, przeloty i mapa.
 - `data/` — dane dla strony (`stats.json` pisze D1 mini, `orbits.json` — GitHub Action).
-- `.github/workflows/` — pobieranie TLE i liczenie orbit.
+- `.github/workflows/` — publikacja strony (`pages.yml`), TLE i orbity (`orbits.yml`, `scripts/orbits.py`).
 
 ## Firmware
 
@@ -68,6 +68,19 @@ Ręcznie uzupełniane pliki:
 - `data/supported.json` (opcjonalnie) — lista satelitów wspieranych przez TinyGS (`["Tianqi-16", ...]`),
   powiększa mianownik kolekcji.
 - `site/img/` — zdjęcia (opis w `site/img/README.md`); opisy sprzętu w `site/index.html`.
+
+### Orbity (`.github/workflows/orbits.yml`, `scripts/orbits.py`)
+
+Raz dziennie i po każdym pushu `data/stats.json`: TLE satelitów z `listened` → `data/orbits.json`,
+odległość stacja–satelita dla pakietów z `recent` i rekord odległości; potem publikacja strony.
+
+- Źródła TLE: Celestrak (`GROUP=active`, najwyżej raz na ~20 h) + SatNOGS DB jako uzupełnienie.
+  Gdy oba zawiodą, zostają poprzednie TLE.
+- Nazwa TinyGS → NORAD automatycznie po nazwie; niedopasowane są w `orbits.json` → `unmatched`,
+  dopisz je ręcznie do `data/sat_map.json`: `{"Norby-2": 46494}`.
+- Pozycja stacji: zmienne repo `STATION_LAT`, `STATION_LON` (opcjonalnie `STATION_ALT`, m n.p.m.).
+  Do `orbits.json` (i na stronę) trafia zaokrąglona do 0,01° (~1 km).
+- Przeloty (24 h, kulminacja ≥ 10°) i mapa na żywo liczone w przeglądarce (satellite.js, Leaflet).
 
 Konstelacja = nazwa bez końcowego numeru/litery (`Tianqi-16`→`Tianqi`, `ET-001A`→`ET-001`,
 `SNIPE B`→`SNIPE`, `Norby-2 FSK`→`Norby`).

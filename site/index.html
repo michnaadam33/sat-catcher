@@ -70,7 +70,7 @@
     <h2>Ostatnie pakiety</h2>
     <div class="table-wrap">
       <table id="recent">
-        <thead><tr><th>Czas</th><th>Satelita</th><th class="r">RSSI <span class="unit">dBm</span></th><th class="r">SNR <span class="unit">dB</span></th><th class="r">B</th></tr></thead>
+        <thead><tr><th>Czas</th><th>Satelita</th><th class="r">RSSI <span class="unit">dBm</span></th><th class="r">SNR <span class="unit">dB</span></th><th class="r">B</th><th class="r">km</th></tr></thead>
         <tbody></tbody>
       </table>
     </div>
@@ -85,6 +85,20 @@
   <section id="records-section">
     <h2>Rekordy</h2>
     <div class="records" id="records"></div>
+  </section>
+
+  <section id="orbits-section">
+    <h2>Najbliższe przeloty</h2>
+    <div class="table-wrap">
+      <table id="passes">
+        <thead><tr><th>Satelita</th><th>Kiedy</th><th class="r">Start</th><th class="r">Maks. el.</th><th class="r">Czas</th></tr></thead>
+        <tbody><tr><td colspan="5" class="muted">Liczę przeloty…</td></tr></tbody>
+      </table>
+    </div>
+    <p class="note" id="passes-note"></p>
+    <h2 class="sub-h">Mapa na żywo</h2>
+    <div id="map" role="region" aria-label="Mapa pozycji złapanych satelitów"></div>
+    <p class="note" id="map-note"></p>
   </section>
 
   <section id="hardware">
@@ -127,5 +141,6 @@
 
 <div id="tooltip" class="tooltip" role="status" hidden></div>
 <script src="app.js"></script>
+<script type="module" src="orbits.js"></script>
 </body>
 </html>
