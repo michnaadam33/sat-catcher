@@ -1,0 +1,16 @@
+{"station":{"name":"KRK_RUCZAJ_433","updated":"2026-12-02T19:40:25Z","noise_floor":-117.0},"totals":{"packets":4,"satellites":1,"listened":6,"unknown_packets":0,"since":"2026-12-02T19:40:24Z"},
+"satellites":[
+{"name":"Tianqi","count":4,"first":"2026-12-02T19:36:09Z","last":"2026-12-02T19:36:54Z","best_rssi":null,"best_snr":null,"min_snr":null,"freq":400.262,"mode":"LoRa"}],
+"listened":[
+{"name":"Surve-260422-PE2BZ","sessions":1,"last":"2026-12-02T19:31:55Z","freq":430.907,"mode":"LoRa"},
+{"name":"Surve-260425-K4KDR","sessions":2,"last":"2026-12-02T19:36:55Z","freq":430.627,"mode":"LoRa"},
+{"name":"Surveillance-400","sessions":2,"last":"2026-12-02T19:38:55Z","freq":401.699,"mode":"LoRa"},
+{"name":"Tianqi","sessions":1,"last":"2026-12-02T19:35:55Z","freq":400.262,"mode":"LoRa"},
+{"name":"Orbital Temple","sessions":1,"last":"2026-12-02T19:37:55Z","freq":468.497,"mode":"LoRa"},
+{"name":"Norby-2","sessions":1,"last":"2026-12-02T19:39:55Z","freq":436.497,"mode":"LoRa"}],
+"recent":[
+{"t":"2026-12-02T19:36:54Z","sat":"Tianqi","rssi":null,"snr":null,"len":100},
+{"t":"2026-12-02T19:36:39Z","sat":"Tianqi","rssi":null,"snr":null,"len":100},
+{"t":"2026-12-02T19:36:24Z","sat":"Tianqi","rssi":null,"snr":null,"len":100},
+{"t":"2026-12-02T19:36:09Z","sat":"Tianqi","rssi":null,"snr":null,"len":100}],
+"daily":{"2026-12-02":4}}
