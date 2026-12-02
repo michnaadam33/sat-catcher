@@ -1,32 +1,34 @@
 'use strict';
-// Strona stacji TinyGS KRK_RUCZAJ_433. Bez frameworków.
-// Dane: data/stats.json (Wemos D1 mini), data/sat_meta.json, data/supported.json (opcjonalnie),
-// data/orbits.json (GitHub Action, opcjonalnie).
+// KRK_RUCZAJ_433 TinyGS station page. No frameworks.
+// Data: data/stats.json (Wemos D1 mini), data/sat_meta.json, data/supported.json (optional),
+// data/orbits.json (GitHub Action, optional).
 
 const params = new URLSearchParams(location.search);
 const DEMO = params.has('demo');
-// Lokalnie (serwer w katalogu repo, /site/) dane są piętro wyżej; na GitHub Pages obok.
+// Local preview serves the repo root (/site/), so data is one level up; on GitHub Pages it is alongside.
 const DATA = location.pathname.includes('/site/') ? '../data/' : 'data/';
 const OFFLINE_AFTER_H = 4;
 const RARE_MAX = 2;
 const NEW_DAYS = 7;
+const LOCALE = 'en-GB';
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const nf = new Intl.NumberFormat('pl-PL');
-const fmtNum = (v, d = 1) => (v == null ? '–' : Number(v).toLocaleString('pl-PL', { minimumFractionDigits: d, maximumFractionDigits: d }));
-const fmtDateTime = (iso) => new Date(iso).toLocaleString('pl-PL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-const fmtDate = (iso) => new Date(iso).toLocaleDateString('pl-PL', { day: 'numeric', month: 'long', year: 'numeric' });
+const nf = new Intl.NumberFormat(LOCALE);
+const fmtNum = (v, d = 1) => (v == null ? '–' : Number(v).toLocaleString(LOCALE, { minimumFractionDigits: d, maximumFractionDigits: d }));
+const fmtDateTime = (iso) => new Date(iso).toLocaleString(LOCALE, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+const fmtDate = (iso) => new Date(iso).toLocaleDateString(LOCALE, { day: 'numeric', month: 'long', year: 'numeric' });
+const plural = (n, one, many) => (n === 1 ? one : many);
 
 function ago(iso) {
   if (!iso) return '–';
   const s = (Date.now() - new Date(iso)) / 1000;
-  if (s < 90) return 'przed chwilą';
-  if (s < 3600) return `${Math.round(s / 60)} min temu`;
-  if (s < 86400 * 2) return `${Math.round(s / 3600)} h temu`;
-  return `${Math.round(s / 86400)} dni temu`;
+  if (s < 90) return 'just now';
+  if (s < 3600) return `${Math.round(s / 60)} min ago`;
+  if (s < 86400 * 2) return `${Math.round(s / 3600)} h ago`;
+  return `${Math.round(s / 86400)} days ago`;
 }
-const timeTag = (iso) => (iso ? `<time datetime="${esc(iso)}" title="${esc(new Date(iso).toLocaleString('pl-PL'))}">${ago(iso)}</time>` : '–');
+const timeTag = (iso) => (iso ? `<time datetime="${esc(iso)}" title="${esc(new Date(iso).toLocaleString(LOCALE))}">${ago(iso)}</time>` : '–');
 
 async function getJson(name, optional = false) {
   try {
@@ -39,18 +41,18 @@ async function getJson(name, optional = false) {
   }
 }
 
-// ------------------------------------------------------------- konstelacje
+// ------------------------------------------------------------- constellations
 
 const MODE_SUFFIX = /[\s_-]+(FSK|GFSK|GMSK|LoRa|BPSK|AFSK)$/i;
 
 // Tianqi-16 → Tianqi, FossaSat-2E19 → FossaSat, CSTP-2.11 → CSTP, ET-001A → ET-001,
-// SNIPE B → SNIPE, Norby-2 FSK → Norby; wyjątki w sat_meta.json.
+// SNIPE B → SNIPE, Norby-2 FSK → Norby; manual overrides in sat_meta.json.
 function constellationOf(name, meta) {
   const own = meta[name]?.constellation;
   if (own) return own;
   const n = name.replace(MODE_SUFFIX, '').trim();
   let c;
-  const shortCode = n.match(/^([A-Z]{1,3}-\d+)[A-Z]?$/); // krótki kod z numerem: ET-001A
+  const shortCode = n.match(/^([A-Z]{1,3}-\d+)[A-Z]?$/); // short code with a number: ET-001A
   if (shortCode) c = shortCode[1];
   else c = n.replace(/[\s_-]+[A-Z]$/, '').replace(/[\s_-]*\d[\w.-]*$/, '').trim() || n;
   return meta._aliases?.[c] ?? c;
@@ -60,7 +62,7 @@ function powerOf(name, constellation, meta) {
   return meta[name]?.power_dbm ?? meta._constellations?.[constellation]?.power_dbm ?? null;
 }
 
-// Łączy stats.listened, stats.satellites i supported.json w jedną listę.
+// Merges stats.listened, stats.satellites and supported.json into one list.
 function buildCollection(stats, meta, supported) {
   const byName = new Map();
   const get = (name) => {
@@ -86,7 +88,13 @@ function buildCollection(stats, meta, supported) {
   return [...byName.values()];
 }
 
-// ------------------------------------------------------------- render
+// ------------------------------------------------------------- header & counters
+
+function chip(id, html) {
+  const el = $(id);
+  el.innerHTML = html;
+  el.hidden = !html;
+}
 
 function renderHeader(stats, orbits) {
   const st = stats.station ?? {};
@@ -94,65 +102,63 @@ function renderHeader(stats, orbits) {
   const hrs = st.updated ? (Date.now() - new Date(st.updated)) / 3600e3 : Infinity;
   const online = hrs <= OFFLINE_AFTER_H;
   const el = $('#status');
-  el.className = 'status ' + (online ? 'online' : 'offline');
-  el.textContent = online ? '● online' : '○ offline';
-  el.title = online ? 'Dane z ostatnich 4 godzin' : 'Brak nowych danych od ponad 4 godzin';
-  $('#noise').textContent = st.noise_floor != null ? `noise floor ${fmtNum(st.noise_floor)} dBm` : '';
-  $('#updated').innerHTML = st.updated ? `· aktualizacja ${timeTag(st.updated)}` : '';
+  el.className = 'chip ' + (online ? 'online' : 'offline');
+  el.innerHTML = `<span class="dot"></span>${online ? 'Online' : 'Offline'}`;
+  el.title = online ? 'Data from the last 4 hours' : 'No new data for more than 4 hours';
+  const l = st.listening;
+  chip('#listening', l?.sat && online ? `Listening to <b>${esc(l.sat)}</b>${l.freq ? ` · ${fmtNum(l.freq, 3)} MHz` : ''}` : '');
+  chip('#noise', st.noise_floor != null ? `Noise floor <b>${fmtNum(st.noise_floor)}</b> dBm` : '');
   const pos = orbits?.station;
-  if (pos?.lat != null) $('#station-pos').textContent = ` · ${pos.lat.toFixed(2)}° N, ${pos.lon.toFixed(2)}° E`;
+  chip('#station-pos', pos?.lat != null ? `${pos.lat.toFixed(2)}° N · ${pos.lon.toFixed(2)}° E` : '');
+  chip('#updated', st.updated ? `Updated ${timeTag(st.updated)}` : '');
 }
 
-function renderCounters(stats, coll) {
+function renderCounters(stats, coll, orbits) {
   const t = stats.totals ?? {};
   $('#c-packets').textContent = nf.format(t.packets ?? 0);
   $('#c-sats').textContent = nf.format(coll.filter((s) => s.caught).length);
+  $('#c-listened').textContent = nf.format(coll.length);
+  const rec = orbits?.record_distance;
+  $('#c-record').textContent = rec ? `${nf.format(Math.round(rec.km))} km` : '–';
+  if (rec) $('#c-record').title = `${rec.sat}, ${new Date(rec.t).toLocaleString(LOCALE)}`;
   const since = t.since ? new Date(t.since) : null;
   $('#c-days').textContent = since ? nf.format(Math.max(1, Math.ceil((Date.now() - since) / 86400e3))) : '–';
-  if (since) $('#c-days').title = `od ${fmtDate(t.since)}`;
+  if (since) $('#c-days').title = `since ${fmtDate(t.since)}`;
 }
 
-function setBar(el, frac) {
-  el.querySelector('span').style.width = `${(frac * 100).toFixed(1)}%`;
-}
+// ------------------------------------------------------------- collection
 
 function renderProgress(coll, supported) {
   const total = coll.length;
   const caught = coll.filter((s) => s.caught).length;
   const pct = total ? Math.round((caught / total) * 100) : 0;
-  $('#progress-text').innerHTML = `Złapane <strong>${caught} z ${total}</strong> satelitów (<strong>${pct}%</strong>)`;
+  $('#progress-text').innerHTML = `Caught <strong>${caught} of ${total}</strong> satellites (<strong>${pct}%</strong>)`;
   const bar = $('#progress-bar');
   bar.setAttribute('aria-valuenow', pct);
-  setBar(bar, total ? caught / total : 0);
-  if (supported) $('#supported-note').textContent = ' oraz satelity z listy wspieranych przez TinyGS (supported.json)';
+  bar.querySelector('span').style.width = `${total ? (caught / total) * 100 : 0}%`;
+  if (supported) $('#supported-note').textContent = ' plus the satellites from the TinyGS supported list (supported.json)';
 }
 
 function tileHtml(s) {
-  const badges = (s.rare ? '<span title="Rzadki: 1–2 pakiety">🏆</span>' : '') + (s.fresh ? '<span title="Pierwszy odbiór w ostatnich 7 dniach">🆕</span>' : '');
+  const badges = (s.rare ? '<span title="Rare: 1–2 packets">🏆</span>' : '') + (s.fresh ? '<span title="First received in the last 7 days">🆕</span>' : '');
   const freq = s.freq ? `${fmtNum(s.freq, 3)} MHz${s.mode ? ' · ' + esc(s.mode) : ''}` : s.mode ? esc(s.mode) : '–';
-  const rows = [['Częst.', freq]];
-  if (s.power != null) rows.push(['Moc', `${esc(s.power)} dBm`]);
+  const rows = [['Freq', freq]];
+  if (s.power != null) rows.push(['TX power', `${esc(s.power)} dBm`]);
   if (s.caught) {
     rows.push(['RSSI', s.best_rssi != null ? `${fmtNum(s.best_rssi)} dBm` : '–']);
     rows.push(['SNR', s.best_snr != null ? `${fmtNum(s.best_snr)} dB` : '–']);
-    rows.push(['Ostatni', timeTag(s.last)]);
+    rows.push(['Last', timeTag(s.last)]);
   } else {
-    rows.push(['Nasłuch', s.sessions ? `${s.sessions} ${plural(s.sessions, 'sesja', 'sesje', 'sesji')}` : 'jeszcze nie']);
+    rows.push(['Listened', s.sessions ? `${s.sessions} ${plural(s.sessions, 'session', 'sessions')}` : 'not yet']);
   }
   const big = s.caught
-    ? `<div class="big">${nf.format(s.count)} <small>${plural(s.count, 'pakiet', 'pakiety', 'pakietów')}</small></div>`
-    : `<div class="big muted">– <small>niezłapany</small></div>`;
+    ? `<div class="big">${nf.format(s.count)} <small>${plural(s.count, 'packet', 'packets')}</small></div>`
+    : `<div class="big">– <small>not caught yet</small></div>`;
   return `<article class="tile ${s.caught ? 'caught' : 'missing'}">
     <div class="name">${esc(s.name)}</div><div class="badges">${badges}</div>
     ${big}
     <dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
   </article>`;
-}
-
-function plural(n, one, few, many) {
-  if (n === 1) return one;
-  const d = n % 10, h = n % 100;
-  return d >= 2 && d <= 4 && (h < 12 || h > 14) ? few : many;
 }
 
 function renderGroups(coll) {
@@ -161,23 +167,23 @@ function renderGroups(coll) {
     if (!groups.has(s.constellation)) groups.set(s.constellation, []);
     groups.get(s.constellation).push(s);
   }
-  // konstelacje z największą liczbą złapanych pierwsze; w środku złapane wg pakietów
+  // constellations with the most caught satellites first; inside, caught ones by packet count
   const ordered = [...groups.entries()].map(([name, sats]) => ({
     name, sats, caught: sats.filter((s) => s.caught).length,
     packets: sats.reduce((a, s) => a + s.count, 0),
   })).sort((a, b) => b.caught - a.caught || b.packets - a.packets || a.name.localeCompare(b.name));
   $('#groups').innerHTML = ordered.map((g) => {
-    g.sats.sort((a, b) => b.caught - a.caught || b.count - a.count || b.sessions - a.sessions || a.name.localeCompare(b.name, 'pl', { numeric: true }));
+    g.sats.sort((a, b) => b.caught - a.caught || b.count - a.count || b.sessions - a.sessions || a.name.localeCompare(b.name, LOCALE, { numeric: true }));
     const frac = g.caught / g.sats.length;
     return `<div class="constellation" style="--n:${Math.min(g.sats.length, 4)}">
       <div class="const-head"><h3>${esc(g.name)}</h3><span class="frac">${g.caught}/${g.sats.length}</span></div>
       <div class="bar"><span style="width:${(frac * 100).toFixed(1)}%"></span></div>
       <div class="tiles">${g.sats.map(tileHtml).join('')}</div>
     </div>`;
-  }).join('') || '<p class="muted">Brak danych.</p>';
+  }).join('') || '<p class="muted">No data yet.</p>';
 }
 
-// Płaska lista: domyślnie od najrzadszych; niezłapane zawsze na końcu.
+// Flat list: rarest first by default; satellites not caught yet always at the bottom.
 const flatSort = { key: 'count', dir: 1 };
 function renderFlat(coll) {
   const { key, dir } = flatSort;
@@ -188,13 +194,13 @@ function renderFlat(coll) {
     if (va == null && vb == null) return a.name.localeCompare(b.name);
     if (va == null) return 1;
     if (vb == null) return -1;
-    const c = typeof va === 'string' ? va.localeCompare(vb, 'pl', { numeric: true }) : va - vb;
+    const c = typeof va === 'string' ? va.localeCompare(vb, LOCALE, { numeric: true }) : va - vb;
     return c * dir || a.name.localeCompare(b.name);
   });
   $('#flat-table tbody').innerHTML = rows.map((s) => `<tr class="${s.caught ? '' : 'missing'}">
     <td>${esc(s.name)} ${s.rare ? '🏆' : ''}${s.fresh ? '🆕' : ''}</td>
     <td>${esc(s.constellation)}</td>
-    <td class="r">${s.caught ? nf.format(s.count) : `– <span class="small">(${s.sessions} nasł.)</span>`}</td>
+    <td class="r">${s.caught ? nf.format(s.count) : `– <span class="small">(${s.sessions} listened)</span>`}</td>
     <td class="r">${s.freq ? fmtNum(s.freq, 3) : '–'}</td>
     <td class="r">${s.caught ? fmtNum(s.best_rssi) : '–'}</td>
     <td class="r">${s.caught ? fmtNum(s.best_snr) : '–'}</td>
@@ -229,10 +235,13 @@ function setupCollectionUi(coll) {
   show(saved === 'list' ? 'list' : 'groups');
 }
 
+// ------------------------------------------------------------- catch log
+
 const RECENT_SHOWN = 10;
+
 function distCell(orbits, r) {
   const d = orbits?.distances?.[`${r.t}|${r.sat}`];
-  return d ? `<span title="elewacja ${fmtNum(d.el)}°">${nf.format(Math.round(d.km))}</span>` : '–';
+  return d ? `<span title="elevation ${fmtNum(d.el)}°">${nf.format(Math.round(d.km))}</span>` : '–';
 }
 
 function renderRecent(stats, orbits, all = false) {
@@ -240,22 +249,28 @@ function renderRecent(stats, orbits, all = false) {
   const more = $('#recent-more');
   const total = stats.recent?.length ?? 0;
   more.hidden = all || total <= RECENT_SHOWN;
-  more.textContent = `Pokaż wszystkie (${total})`;
+  more.textContent = `Show all (${total})`;
   more.onclick = () => renderRecent(stats, orbits, true);
   $('#recent tbody').innerHTML = rows.map((r) => `<tr>
-    <td title="${esc(new Date(r.t).toLocaleString('pl-PL'))}">${fmtDateTime(r.t)}</td>
+    <td title="${esc(new Date(r.t).toLocaleString(LOCALE))}">${fmtDateTime(r.t)}</td>
     <td>${esc(r.sat)}</td>
     <td class="r">${fmtNum(r.rssi)}</td>
     <td class="r">${fmtNum(r.snr)}</td>
     <td class="r">${r.len}</td>
     <td class="r">${distCell(orbits, r)}</td>
-  </tr>`).join('') || '<tr><td colspan="6" class="muted">Jeszcze nie odebrano żadnego pakietu.</td></tr>';
+  </tr>`).join('') || '<tr><td colspan="6" class="muted">No packets received yet.</td></tr>';
 }
 
-// ------------------------------------------------------------- wykres dzienny
+// ------------------------------------------------------------- daily chart
 
 function localYmd(d) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function niceStep(raw) {
+  const p = 10 ** Math.floor(Math.log10(Math.max(raw, 1)));
+  for (const m of [1, 2, 5, 10]) if (m * p >= raw) return m * p;
+  return 10 * p;
 }
 
 function renderDaily(stats) {
@@ -274,22 +289,22 @@ function renderDaily(stats) {
   const top = Math.ceil(max / step) * step;
   const y = (v) => T + (H - T - B) * (1 - v / top);
   const bw = (W - L - R) / days.length;
-  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Liczba pakietów dziennie w ostatnich 30 dniach">`;
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Packets per day over the last 30 days">`;
   for (let v = 0; v <= top; v += step) {
     svg += `<line class="grid" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/>`;
     svg += `<text class="axis-label" x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
   }
   days.forEach((d, i) => {
     const x = L + i * bw;
-    const label = d.d.toLocaleDateString('pl-PL', { day: 'numeric', month: 'short' });
+    const label = d.d.toLocaleDateString(LOCALE, { day: 'numeric', month: 'short' });
     if (d.v > 0) {
       const h = y(0) - y(d.v);
       const w = Math.max(2, bw - 2);
       const r = Math.min(4, w / 2, h);
-      // zaokrąglony tylko koniec z danymi, podstawa płaska
+      // only the data end is rounded, the base stays flat
       svg += `<path class="bar-mark" data-i="${i}" d="M${x + 1},${y(0)} v${-(h - r)} q0,${-r} ${r},${-r} h${w - 2 * r} q${r},0 ${r},${r} v${h - r} z"/>`;
     }
-    svg += `<rect class="hit" data-i="${i}" x="${x}" y="${T}" width="${bw}" height="${H - T - B}"><title>${label}: ${d.v}</title></rect>`;
+    svg += `<rect class="hit" data-i="${i}" x="${x}" y="${T}" width="${bw}" height="${H - T - B}" aria-label="${label}: ${d.v}"/>`;
     if (i % 7 === 2 || i === 29) svg += `<text class="axis-label" x="${x + bw / 2}" y="${H - 8}" text-anchor="middle">${label}</text>`;
   });
   svg += '</svg>';
@@ -304,25 +319,16 @@ function renderDaily(stats) {
     if (i == null) { tip.hidden = true; return; }
     const d = days[i];
     box.querySelector(`.bar-mark[data-i="${i}"]`)?.classList.add('hover');
-    tip.innerHTML = `${d.d.toLocaleDateString('pl-PL', { weekday: 'short', day: 'numeric', month: 'long' })}: <strong>${d.v}</strong> ${plural(d.v, 'pakiet', 'pakiety', 'pakietów')}`;
+    tip.innerHTML = `${d.d.toLocaleDateString(LOCALE, { weekday: 'short', day: 'numeric', month: 'long' })}: <strong>${d.v}</strong> ${plural(d.v, 'packet', 'packets')}`;
     tip.hidden = false;
     const tw = tip.offsetWidth;
     tip.style.left = `${Math.min(window.innerWidth - tw - 8, Math.max(8, e.clientX - tw / 2))}px`;
     tip.style.top = `${e.clientY - 40}px`;
   });
   box.addEventListener('pointerleave', () => { tip.hidden = true; clear(); });
-  // natywne <title> zostaje dla czytników ekranu; ukryj je wizualnie przy myszce
-  box.querySelectorAll('rect.hit title').forEach((t) => t.parentNode.setAttribute('aria-label', t.textContent));
-  box.querySelectorAll('rect.hit title').forEach((t) => t.remove());
 }
 
-function niceStep(raw) {
-  const p = 10 ** Math.floor(Math.log10(Math.max(raw, 1)));
-  for (const m of [1, 2, 5, 10]) if (m * p >= raw) return m * p;
-  return 10 * p;
-}
-
-// ------------------------------------------------------------- rekordy
+// ------------------------------------------------------------- records
 
 function renderRecords(stats, coll, orbits) {
   const caught = coll.filter((s) => s.caught);
@@ -331,35 +337,85 @@ function renderRecords(stats, coll, orbits) {
   const withSnr = caught.filter((s) => s.min_snr != null);
   if (withSnr.length) {
     const w = withSnr.reduce((a, b) => (b.min_snr < a.min_snr ? b : a));
-    cards.push(['Najsłabszy zdekodowany sygnał', `${fmtNum(w.min_snr)} dB`, `SNR · ${esc(w.name)}`]);
+    cards.push(['Weakest decoded signal', `${fmtNum(w.min_snr)} dB`, `SNR · ${esc(w.name)}`]);
   }
   if (caught.length) {
     const min = Math.min(...caught.map((s) => s.count));
     const rarest = caught.filter((s) => s.count === min);
-    cards.push(['Najrzadszy satelita', esc(rarest[0].name) + (rarest.length > 1 ? ` <span class="small muted">+${rarest.length - 1}</span>` : ''),
-      `${min} ${plural(min, 'pakiet', 'pakiety', 'pakietów')}${rarest.length > 1 ? ' · ' + rarest.slice(1, 4).map((s) => esc(s.name)).join(', ') : ''}`]);
+    cards.push(['Rarest satellite', esc(rarest[0].name) + (rarest.length > 1 ? ` <span class="small muted">+${rarest.length - 1}</span>` : ''),
+      `${min} ${plural(min, 'packet', 'packets')}${rarest.length > 1 ? ' · ' + rarest.slice(1, 4).map((s) => esc(s.name)).join(', ') : ''}`]);
   }
   const daily = Object.entries(stats.daily ?? {});
   if (daily.length) {
     const [k, v] = daily.reduce((a, b) => (b[1] > a[1] ? b : a));
-    cards.push(['Najlepszy dzień (30 dni)', `${v} ${plural(v, 'pakiet', 'pakiety', 'pakietów')}`, fmtDate(k + 'T12:00:00')]);
+    cards.push(['Best day (30 days)', `${v} ${plural(v, 'packet', 'packets')}`, fmtDate(k + 'T12:00:00')]);
   }
   const rec = orbits?.record_distance;
-  cards.push(['Rekord odległości', rec ? `${nf.format(Math.round(rec.km))} km` : '–',
-    rec ? `${esc(rec.sat)} · ${fmtDateTime(rec.t)}` : 'policzy go GitHub Action z orbit']);
+  cards.push(['Distance record', rec ? `${nf.format(Math.round(rec.km))} km` : '–',
+    rec ? `${esc(rec.sat)} · ${fmtDateTime(rec.t)} · elevation ${fmtNum(rec.el)}°` : 'computed from orbits after the first packet']);
 
   $('#records').innerHTML = cards.map(([l, v, s]) => `<div class="record"><div class="lbl">${l}</div><div class="val">${v}</div><div class="sub muted">${s}</div></div>`).join('');
+}
+
+// ------------------------------------------------------------- starfield background
+
+function starfield() {
+  const c = $('#stars');
+  if (!c?.getContext) return;
+  const ctx = c.getContext('2d');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let stars = [], w = 0, h = 0;
+  const resize = () => {
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    w = c.clientWidth; h = c.clientHeight;
+    c.width = w * dpr; c.height = h * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const n = Math.round((w * h) / 4200);
+    stars = Array.from({ length: n }, () => ({
+      x: Math.random() * w, y: Math.random() * h,
+      r: Math.random() < 0.06 ? 1.4 + Math.random() * 0.8 : 0.3 + Math.random() * 0.9,
+      a: 0.35 + Math.random() * 0.65, sp: 0.4 + Math.random() * 1.6, ph: Math.random() * 6.28,
+      tint: Math.random() < 0.15 ? '170,220,255' : Math.random() < 0.05 ? '255,220,170' : '255,255,255',
+    }));
+  };
+  let shoot = null;
+  const frame = (t) => {
+    ctx.clearRect(0, 0, w, h);
+    for (const s of stars) {
+      const a = still ? s.a : s.a * (0.65 + 0.35 * Math.sin((t / 1000) * s.sp + s.ph));
+      ctx.fillStyle = `rgba(${s.tint},${a})`;
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.283); ctx.fill();
+    }
+    if (still) return;
+    // an occasional shooting star
+    if (!shoot && Math.random() < 0.0015) shoot = { x: Math.random() * w * 0.8, y: Math.random() * h * 0.4, life: 0 };
+    if (shoot) {
+      shoot.life += 1;
+      const len = 90, x = shoot.x + shoot.life * 9, y = shoot.y + shoot.life * 3.5;
+      const g = ctx.createLinearGradient(x - len, y - len * 0.39, x, y);
+      g.addColorStop(0, 'rgba(125,240,255,0)');
+      g.addColorStop(1, `rgba(220,250,255,${Math.max(0, 1 - shoot.life / 45)})`);
+      ctx.strokeStyle = g; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(x - len, y - len * 0.39); ctx.lineTo(x, y); ctx.stroke();
+      if (shoot.life > 45) shoot = null;
+    }
+    requestAnimationFrame(frame);
+  };
+  resize();
+  addEventListener('resize', () => { resize(); if (still) frame(0); });
+  requestAnimationFrame(frame);
 }
 
 // ------------------------------------------------------------- start
 
 async function main() {
+  starfield();
   if (DEMO) $('#demo-banner').hidden = false;
   let stats;
   try {
     stats = await getJson(DEMO ? 'sample/stats.json' : 'stats.json');
   } catch (e) {
-    $('#progress-text').textContent = `Nie udało się wczytać danych (${e.message}).`;
+    $('#progress-text').textContent = `Could not load data (${e.message}).`;
     return;
   }
   const [meta, supported, orbits] = await Promise.all([
@@ -368,7 +424,7 @@ async function main() {
   const coll = buildCollection(stats, meta ?? {}, supported);
 
   renderHeader(stats, orbits);
-  renderCounters(stats, coll);
+  renderCounters(stats, coll, orbits);
   renderProgress(coll, supported);
   renderGroups(coll);
   renderFlat(coll);
@@ -376,7 +432,7 @@ async function main() {
   renderRecent(stats, orbits);
   renderDaily(stats);
   renderRecords(stats, coll, orbits);
-  window.__site = { stats, coll, orbits }; // dla orbits.js (przeloty, mapa)
+  window.__site = { stats, coll, orbits }; // for orbits.js (passes, map)
   window.dispatchEvent(new Event('site-ready'));
 }
 

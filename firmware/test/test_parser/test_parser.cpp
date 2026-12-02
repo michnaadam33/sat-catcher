@@ -79,7 +79,7 @@ void test_cut_first_line() {
   TEST_ASSERT_EQUAL(0, (int)r.packets.size());
 }
 
-// Prawdziwy fragment logu (2026-12-02): tabulatory, SNR w osobnej linii, CRC error.
+// Real log excerpt (2026-12-02): tabs, SNR on its own line, CRC error.
 void test_real_format() {
   Rec r;
   LogParser p;
@@ -102,7 +102,7 @@ void test_real_format() {
   TEST_ASSERT_FLOAT_WITHIN(0.01, -114.0, r.packets[0].rssi);
   TEST_ASSERT_FLOAT_WITHIN(0.01, 4.0, r.packets[0].snr);
   TEST_ASSERT_EQUAL(100, r.packets[0].len);
-  // sygnał z CRC error nie może przejść na kolejny pakiet
+  // the signal of a CRC error must not carry over to the next packet
   TEST_ASSERT_FALSE(r.packets[1].hasSignal);
 }
 

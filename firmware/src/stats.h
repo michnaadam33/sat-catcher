@@ -7,12 +7,12 @@
 struct SatRec {
   char name[SAT_NAME_LEN];
   char mode[MODE_LEN];
-  uint32_t freqKHz;      // ostatnio słyszana częstotliwość
-  uint32_t sessions;     // liczba sesji nasłuchu
+  uint32_t freqKHz;      // last heard frequency
+  uint32_t sessions;     // number of listening sessions
   uint32_t lastListen;   // epoch UTC
   uint32_t count;        // pakiety
-  uint32_t first, last;  // epoch UTC pierwszego/ostatniego pakietu
-  int16_t bestRssi10;    // x10, tylko gdy hasSignal
+  uint32_t first, last;  // epoch UTC of the first/last packet
+  int16_t bestRssi10;    // x10, only when hasSignal
   int16_t bestSnr10;
   int16_t minSnr10;
   uint8_t hasSignal;
@@ -21,14 +21,14 @@ struct SatRec {
 
 struct RecentRec {
   uint32_t t;
-  uint8_t sat;  // indeks w sats[]
+  uint8_t sat;  // index into sats[]
   uint8_t hasSignal;
   uint16_t len;
   int16_t rssi10, snr10;
 };
 
 struct DailyRec {
-  uint32_t ymd;  // 20261202 (data lokalna)
+  uint32_t ymd;  // 20261202 (local date)
   uint32_t count;
 };
 
@@ -38,22 +38,22 @@ struct StatsData {
   uint32_t magic;
   uint16_t version;
   uint16_t nSats;
-  uint32_t since;          // epoch UTC pierwszego uruchomienia
+  uint32_t since;          // epoch UTC of the first run
   uint32_t totalPackets;
-  uint32_t unknownPackets; // pakiety bez rozpoznanego satelity (nie liczone)
-  int16_t noiseFloor10;    // x10, 0 = brak
+  uint32_t unknownPackets; // packets with no known satellite (not counted)
+  int16_t noiseFloor10;    // x10, 0 = unknown
   uint8_t recentHead, recentCount;
-  // deduplikacja: zdarzenia w logu są chronologiczne -> wszystko starsze niż
-  // hwm już było; pierścień kluczy rozstrzyga zdarzenia z tej samej sekundy
+  // dedup: log events are chronological -> anything older than hwm was
+  // already seen; the key ring resolves events within the same second
   uint32_t hwm;
   uint32_t dedup[DEDUP_N];
   uint8_t dedupHead;
   uint8_t _pad[3];
-  // sesja aktywna na końcu poprzedniego odczytu
+  // session active at the end of the previous poll
   char carrySat[SAT_NAME_LEN];
   char carryMode[MODE_LEN];
   float carryFreq;
-  uint32_t carryStart;  // epoch UTC jej rozpoczęcia
+  uint32_t carryStart;  // epoch UTC when it started
   SatRec sats[MAX_SATS];
   RecentRec recent[RECENT_N];
   DailyRec daily[DAILY_N];
@@ -61,11 +61,11 @@ struct StatsData {
 
 class Stats : public LogHandler {
  public:
-  bool begin();          // montuje LittleFS i wczytuje dane
-  bool save();           // zapis (tmp + rename)
+  bool begin();          // mounts LittleFS and loads the data
+  bool save();           // save (tmp + rename)
   void resetAll();
 
-  // Odczyt jednego logu /cs. nowUtc = bieżący czas (NTP).
+  // One /cs poll. nowUtc = current time (NTP).
   void beginPoll(time_t nowUtc);
   void endPoll();
 
@@ -74,7 +74,7 @@ class Stats : public LogHandler {
 
   void setNoiseFloor(float nf);
 
-  // Generuje stats.json do strumienia.
+  // Writes stats.json to a stream.
   void writeJson(Print& out, time_t nowUtc) const;
   bool writeJsonFile(const char* path, time_t nowUtc) const;
 

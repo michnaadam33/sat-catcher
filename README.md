@@ -1,95 +1,102 @@
-# sat-catcher — stacja TinyGS KRK_RUCZAJ_433
+# sat-catcher — TinyGS station KRK_RUCZAJ_433
 
-Monitor mojej stacji [TinyGS](https://tinygs.com) **KRK_RUCZAJ_433** (433 MHz, Kraków-Ruczaj):
+A monitor and a public page for my [TinyGS](https://tinygs.com) ground station **KRK_RUCZAJ_433**
+(433 MHz, Kraków, Poland): **https://michnaadam33.github.io/sat-catcher/**
 
-- `firmware/` — Wemos D1 mini (ESP8266) w skrzynce stacji: co 30 s czyta log stacji
-  (`http://<stacja>/cs`), liczy statystyki i co 2 h wysyła `data/stats.json` do tego repo.
-- `site/` — statyczna strona (GitHub Pages): kolekcja złapanych satelitów, ostatnie pakiety,
-  wykresy, rekordy, przeloty i mapa.
-- `data/` — dane dla strony (`stats.json` pisze D1 mini, `orbits.json` — GitHub Action).
-- `.github/workflows/` — publikacja strony (`pages.yml`), TLE i orbity (`orbits.yml`, `scripts/orbits.py`).
+- `firmware/` — a Wemos D1 mini (ESP8266) in the station enclosure: reads the station log
+  (`http://<station>/cs`) every 30 s, keeps statistics and pushes `data/stats.json` to this repo every 2 h.
+- `site/` — a static page (GitHub Pages): satellite collection, catch log, charts, records,
+  upcoming passes and a live map.
+- `data/` — data for the site (`stats.json` is written by the D1 mini, `orbits.json` by a GitHub Action).
+- `scripts/`, `.github/workflows/` — site deployment (`pages.yml`), TLEs and orbits (`orbits.yml`).
 
 ## Firmware
 
-Wymaga [PlatformIO](https://platformio.org) (`pipx install platformio`).
+Requires [PlatformIO](https://platformio.org) (`pipx install platformio`).
 
 ```sh
 cd firmware
-cp include/secrets.example.h include/secrets.h   # uzupełnij Wi-Fi, hasło stacji, token GitHuba
-pio test -e native                # testy parsera logu (na PC)
-pio run -e d1_mini -t upload      # pierwsze wgranie przez USB (CH340, /dev/ttyUSB0)
-pio device monitor                # logi
-OTA_PASSWORD=... pio run -e ota -t upload   # kolejne wgrania przez Wi-Fi (sat-catcher.local)
+cp include/secrets.example.h include/secrets.h   # fill in Wi-Fi, station password, GitHub token
+pio test -e native                # log parser tests (on the PC)
+pio run -e d1_mini -t upload      # first upload over USB (CH340, /dev/ttyUSB0)
+pio device monitor                # serial logs
+OTA_PASSWORD=... pio run -e ota -t upload   # later uploads over Wi-Fi (sat-catcher.local)
 ```
 
-**Token GitHuba**: Settings → Developer settings → Fine-grained tokens → dostęp tylko do repo
-`sat-catcher`, uprawnienie *Contents: Read and write*. Token ma datę ważności — po wygaśnięciu
-trzeba wgrać nowy (OTA).
+A `"` inside a password in `secrets.h` must be escaped as `\"`.
 
-**Strona statusu**: `http://sat-catcher.local/` — ostatni odczyt, ostatni push, błędy, wolny heap;
-przyciski „Odczytaj teraz” / „Wyślij na GitHuba” (login `admin`, hasło = `OTA_PASSWORD`);
-`/stats.json` — bieżące dane.
+**GitHub token**: Settings → Developer settings → Fine-grained tokens → access to the `sat-catcher`
+repo only, permission *Contents: Read and write*. Tokens expire — upload a new one over OTA.
 
-### Jak to działa
+**Status page**: `http://sat-catcher.local/` — last poll, last push, errors, free heap; buttons
+"Poll now" / "Push to GitHub" (user `admin`, password = `OTA_PASSWORD`); `/stats.json` — live data.
 
-- `/cs` to bufor ~4 KB, więc odczyt co 30 s, parsowanie strumieniowe linia po linii.
-  Satelita pakietu = ostatnie „Starting to listen to X” przed nim (także z poprzedniego odczytu).
-- Log ma tylko godzinę (czas lokalny) — data z NTP; zdarzenie „z przyszłości” = sprzed północy.
-- Deduplikacja: zdarzenia są chronologiczne, więc wszystko starsze niż ostatnio przetworzone
-  jest pomijane; zdarzenia z tej samej sekundy rozróżnia hash (czas + satelita + rozmiar).
-- Statystyki w LittleFS (`/stats.bin`), zapis tylko po zmianie, najczęściej co minutę.
-- Push przez GitHub Contents API: JSON generowany do pliku, base64 strumieniowo, HTTPS
-  (BearSSL, bufory 512 B dzięki MFLN, weryfikacja certyfikatu — główne CA Sectigo/USERTrust ECC
-  w `include/certs.h`).
+### How it works
 
-### Zasilanie
+- `/cs` is a ~4 KB ring buffer, so it is polled every 30 s and parsed line by line as a stream.
+  A packet belongs to the last "Starting to listen to X" before it (also from the previous poll).
+  RSSI and SNR are on separate lines (SNR without a timestamp); "CRC error" lines are not packets.
+- The log only has the local time of day — the date comes from NTP; an event "in the future"
+  happened before midnight.
+- Dedup: events are chronological, so anything older than the last processed event is skipped;
+  events within the same second are told apart by a hash (time + satellite + size).
+- Statistics live in LittleFS (`/stats.bin`), saved only on change, at most once a minute.
+- The noise floor is read from `/dashboard` every 5 minutes.
+- Push via the GitHub Contents API: JSON is written to a file and streamed as base64 over HTTPS
+  (BearSSL, 512 B buffers thanks to MFLN, certificate verification — Sectigo/USERTrust ECC roots
+  in `include/certs.h`).
 
-Z przetwornicy LM2596S-ADJ w skrzynce stacji ustawionej na **5 V** → pin **5V** i **GND** D1 mini
-(dalej regulator 3,3 V na płytce). Kondensator ~470 µF przy płytce (Wi-Fi pobiera impulsy prądu).
-Nie podłączaj jednocześnie USB i zasilania 5V z przetwornicy.
+### Power
 
-## Strona
+From the LM2596S-ADJ buck converter in the station enclosure, set to **5 V** → the D1 mini **5V** and
+**GND** pins (the on-board regulator makes 3.3 V). A ~470 µF capacitor next to the board (Wi-Fi draws
+current spikes). Do not connect USB and the 5 V supply at the same time.
 
-Statyczny HTML/CSS/JS w `site/`, bez frameworka. Workflow `pages.yml` składa `site/` + `data/`
-i publikuje na GitHub Pages (Settings → Pages → Source: **GitHub Actions**).
+## Site
 
-Podgląd lokalny (z katalogu repo):
+Static HTML/CSS/JS in `site/`, no framework. GitHub Pages source: **GitHub Actions**
+(Settings → Pages).
+
+Local preview (from the repo root):
 
 ```sh
 python3 -m http.server 8000
-# http://localhost:8000/site/        — prawdziwe dane
-# http://localhost:8000/site/?demo   — dane przykładowe (data/sample/stats.json)
+# http://localhost:8000/site/        — real data
+# http://localhost:8000/site/?demo   — sample data (data/sample/)
 ```
 
-Ręcznie uzupełniane pliki:
+Files edited by hand:
 
-- `data/sat_meta.json` — moc nadawania (`power_dbm`) i wyjątki konstelacji (`constellation`):
+- `data/sat_meta.json` — transmit power (`power_dbm`) and constellation overrides (`constellation`):
   `{"Tianqi-16": {"power_dbm": 22}, "_constellations": {"Tianqi": {"power_dbm": 22}}, "_aliases": {"Surve": "Surveillance"}}`
-- `data/supported.json` (opcjonalnie) — lista satelitów wspieranych przez TinyGS (`["Tianqi-16", ...]`),
-  powiększa mianownik kolekcji.
-- `site/img/` — zdjęcia (opis w `site/img/README.md`); opisy sprzętu w `site/index.html`.
+- `data/supported.json` (optional) — satellites supported by TinyGS (`["Tianqi-16", ...]`);
+  enlarges the collection total.
+- `data/sat_map.json` — TinyGS name → NORAD ID for satellites the automatic match misses: `{"Norby-2": 12345}`.
+- `site/img/` — photos (see `site/img/README.md`); hardware descriptions in `site/index.html`.
 
-### Orbity (`.github/workflows/orbits.yml`, `scripts/orbits.py`)
-
-Raz dziennie i po każdym pushu `data/stats.json`: TLE satelitów z `listened` → `data/orbits.json`,
-odległość stacja–satelita dla pakietów z `recent` i rekord odległości; potem publikacja strony.
-
-- Źródła TLE: Celestrak (`GROUP=active`, najwyżej raz na ~20 h) + SatNOGS DB jako uzupełnienie.
-  Gdy oba zawiodą, zostają poprzednie TLE.
-- Nazwa TinyGS → NORAD automatycznie po nazwie; niedopasowane są w `orbits.json` → `unmatched`,
-  dopisz je ręcznie do `data/sat_map.json`: `{"Norby-2": 46494}`.
-- Pozycja stacji: zmienne repo `STATION_LAT`, `STATION_LON` (opcjonalnie `STATION_ALT`, m n.p.m.).
-  Do `orbits.json` (i na stronę) trafia zaokrąglona do 0,01° (~1 km).
-- Przeloty (24 h, kulminacja ≥ 10°) i mapa na żywo liczone w przeglądarce (satellite.js, Leaflet).
-
-Konstelacja = nazwa bez końcowego numeru/litery (`Tianqi-16`→`Tianqi`, `ET-001A`→`ET-001`,
+Constellation = the name without the trailing number/letter (`Tianqi-16`→`Tianqi`, `ET-001A`→`ET-001`,
 `SNIPE B`→`SNIPE`, `Norby-2 FSK`→`Norby`).
 
-## Format `data/stats.json`
+### Orbits (`.github/workflows/orbits.yml`, `scripts/orbits.py`)
+
+Once a day and after every push of `data/stats.json`: TLEs for the satellites in `listened` →
+`data/orbits.json`, the station–satellite distance for packets in `recent` and the distance record;
+then the site is published.
+
+- TLE sources: Celestrak (`GROUP=active`, at most every ~20 h) plus SatNOGS DB. If both fail,
+  the previous TLEs are kept.
+- TinyGS name → NORAD ID by name; unmatched names are listed in `orbits.json` → `unmatched`,
+  add them to `data/sat_map.json`.
+- Station position: repo variables `STATION_LAT`, `STATION_LON` (optional `STATION_ALT`, metres).
+  `orbits.json` and the site only get it rounded to 0.01° (~1 km).
+- Passes (24 h, peak ≥ 10°) and the live map are computed in the browser (satellite.js, Leaflet).
+
+## `data/stats.json` format
 
 ```json
 {
-  "station": { "name": "KRK_RUCZAJ_433", "updated": "ISO-UTC", "noise_floor": -134 },
+  "station": { "name": "KRK_RUCZAJ_433", "updated": "ISO-UTC", "noise_floor": -134,
+               "listening": { "sat": "", "mode": "LoRa", "freq": 0, "since": "ISO-UTC" } },
   "totals":  { "packets": 0, "satellites": 0, "listened": 0, "unknown_packets": 0, "since": "ISO-UTC" },
   "satellites": [ { "name": "", "count": 0, "first": "", "last": "",
                     "best_rssi": 0, "best_snr": 0, "min_snr": 0, "freq": 0, "mode": "LoRa" } ],
@@ -99,6 +106,6 @@ Konstelacja = nazwa bez końcowego numeru/litery (`Tianqi-16`→`Tianqi`, `ET-00
 }
 ```
 
-`satellites` — z co najmniej jednym pakietem; `listened` — wszystkie, których stacja słuchała;
-`recent` — 50 ostatnich pakietów (najnowsze pierwsze); `daily` — 30 dni (data lokalna).
-RSSI/SNR = `null`, gdy w logu nie było linii z sygnałem.
+`satellites` — satellites with at least one packet; `listened` — every satellite the station listened
+to; `recent` — the last 50 packets (newest first); `daily` — 30 days (local date).
+RSSI/SNR are `null` when the log had no signal line.

@@ -108,8 +108,8 @@ void Stats::beginPoll(time_t nowUtc) {
 
 void Stats::endPoll() {}
 
-// Czas z logu (HH:MM:SS czasu lokalnego, bez daty) -> epoch UTC.
-// Jeśli wychodzi „w przyszłości”, to zdarzenie było przed północą.
+// Log time (local HH:MM:SS, no date) -> epoch UTC.
+// If it lands "in the future", the event happened before midnight.
 time_t Stats::resolveTime(uint32_t secOfDay) const {
   struct tm tm;
   localtime_r(&now_, &tm);
@@ -150,7 +150,7 @@ int Stats::findOrAddSat(const char* name) {
 
 void Stats::onListen(const ListenEvent& e) {
   time_t t = resolveTime(e.secOfDay);
-  // Sesja aktywna na końcu odczytu przechodzi do następnego (nawet gdy już znana).
+  // The session active at the end of a poll carries over to the next one (even if already seen).
   strncpy(d_.carrySat, e.sat, sizeof(d_.carrySat) - 1);
   strncpy(d_.carryMode, e.mode, sizeof(d_.carryMode) - 1);
   d_.carryFreq = e.freqMHz;
@@ -182,7 +182,7 @@ void Stats::onPacket(const PacketEvent& e) {
   int i = findOrAddSat(e.sat);
   if (i < 0) return;
   SatRec& s = d_.sats[i];
-  if (s.sessions == 0) {  // sesja zaczęła się przed pierwszym odczytem
+  if (s.sessions == 0) {  // the session started before the first poll
     s.sessions = 1;
     s.lastListen = t;
   }
@@ -230,7 +230,7 @@ void Stats::addDaily(time_t t) {
     }
     if (d_.daily[i].ymd < d_.daily[oldest].ymd) oldest = i;
   }
-  if (d_.daily[oldest].ymd > ymd) return;  // starszy niż wszystko w pierścieniu
+  if (d_.daily[oldest].ymd > ymd) return;  // older than everything in the ring
   d_.daily[oldest].ymd = ymd;
   d_.daily[oldest].count = 1;
 }
@@ -305,6 +305,20 @@ void Stats::writeJson(Print& o, time_t now) const {
   jsonStr(o, STATION_NAME);
   o.print(F(",\"updated\":"));
   jsonTime(o, now);
+  o.print(F(",\"listening\":"));
+  if (d_.carrySat[0]) {
+    o.print(F("{\"sat\":"));
+    jsonStr(o, d_.carrySat);
+    o.print(F(",\"mode\":"));
+    jsonStr(o, d_.carryMode);
+    o.print(F(",\"freq\":"));
+    jsonFreq(o, (uint32_t)(d_.carryFreq * 1000 + 0.5f));
+    o.print(F(",\"since\":"));
+    jsonTime(o, d_.carryStart);
+    o.print('}');
+  } else {
+    o.print(F("null"));
+  }
   o.print(F(",\"noise_floor\":"));
   json10(o, d_.noiseFloor10, d_.noiseFloor10 != 0);
   o.print(F("},\"totals\":{\"packets\":"));
@@ -379,7 +393,7 @@ void Stats::writeJson(Print& o, time_t now) const {
   uint32_t cutoff = localYmd(now - 29 * 86400);
   uint32_t prev = 0;
   bool firstDay = true;
-  // wypisz rosnąco (pierścień ma <= 31 wpisów, wystarczy proste wybieranie)
+  // ascending order (the ring has <= 31 entries, selection is enough)
   for (int n = 0; n < DAILY_N; n++) {
     int best = -1;
     for (int i = 0; i < DAILY_N; i++) {

@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Buduje data/orbits.json: TLE satelitów słuchanych przez stację + odległości pakietów.
+"""Builds data/orbits.json: TLEs of the satellites the station listened to + packet distances.
 
-- nazwa TinyGS -> NORAD: ręcznie z data/sat_map.json, inaczej automatycznie po nazwie
-  w katalogu Celestrak (GROUP=active), a dla brakujących zapytanie NAME=.
-- TLE odświeżane najwyżej raz na ~20 h (Celestrak prosi, by nie pobierać częściej niż się zmieniają);
-  pomiędzy tylko przeliczane są odległości dla nowych pakietów.
-- rekord odległości = największa odległość stacja–satelita w chwili odebranego pakietu.
+- TinyGS name -> NORAD ID: manually from data/sat_map.json, otherwise automatically by name
+  in the Celestrak catalog (GROUP=active) and SatNOGS DB, with a NAME= query for the rest.
+- TLEs are refreshed at most every ~20 h (Celestrak asks not to download more often than they
+  change); in between only the distances of new packets are computed.
+- distance record = the largest station-satellite distance at the moment a packet was received.
 
-Wymaga: STATION_LAT, STATION_LON (opcjonalnie STATION_ALT w metrach) w zmiennych środowiskowych.
+Requires STATION_LAT, STATION_LON (optionally STATION_ALT in metres) environment variables.
 """
 import json
 import os
@@ -28,7 +28,7 @@ SATNOGS = "https://db.satnogs.org/api/tle/?format=json"
 UA = {"User-Agent": "sat-catcher-orbits (GitHub Action)"}
 REFRESH_H = 20
 MODE_SUFFIX = re.compile(r"[\s_-]+(FSK|GFSK|GMSK|LORA|BPSK|AFSK)$", re.I)
-# Tryby nasłuchu TinyGS, a nie satelity
+# TinyGS listening modes, not satellites
 NOT_SATELLITES = re.compile(r"^(Surve|Surveillance)", re.I)
 
 
@@ -64,8 +64,8 @@ def http_get(url):
 
 
 def fetch(params):
-    """Celestrak; None przy błędzie (403 = te dane już pobrano z tego IP, częste na runnerach)."""
-    if params.get("GROUP") and os.environ.get("CELESTRAK_FILE"):  # testy lokalne
+    """Celestrak; None on error (403 = this data was already downloaded from this IP, common on CI runners)."""
+    if params.get("GROUP") and os.environ.get("CELESTRAK_FILE"):  # local tests
         return Path(os.environ["CELESTRAK_FILE"]).read_text()
     try:
         return http_get(CELESTRAK + "?" + urllib.parse.urlencode(params))
@@ -75,7 +75,7 @@ def fetch(params):
 
 
 def fetch_satnogs():
-    """SatNOGS DB: TLE satelitów amatorskich, jako uzupełnienie Celestrak."""
+    """SatNOGS DB: TLEs of amateur satellites, as a complement to Celestrak."""
     try:
         if os.environ.get("SATNOGS_FILE"):
             data = json.loads(Path(os.environ["SATNOGS_FILE"]).read_text())
@@ -98,11 +98,11 @@ def parse_tle(text):
     return out
 
 
-ALPHA5 = "ABCDEFGHJKLMNPQRSTUVWXYZ"  # bez I i O
+ALPHA5 = "ABCDEFGHJKLMNPQRSTUVWXYZ"  # without I and O
 
 
 def norad_of(l1):
-    """Numer katalogowy z linii 1 TLE, także w formacie Alpha-5 (A1157 = 101157)."""
+    """Catalog number from TLE line 1, including the Alpha-5 format (A1157 = 101157)."""
     f = l1[2:7]
     if f[0].isalpha():
         return (ALPHA5.index(f[0].upper()) + 10) * 10000 + int(f[1:])
@@ -110,7 +110,7 @@ def norad_of(l1):
 
 
 def index_catalog(entries):
-    """norm(nazwa) -> wpis; indeksuje też nazwę w nawiasie: 'FOSSASAT-2E19 (TAT-E)'."""
+    """norm(name) -> entry; also indexes the name in parentheses: 'FOSSASAT-2E19 (TAT-E)'."""
     idx = {}
     for name, l1, l2 in entries:
         e = {"cat_name": name, "norad": norad_of(l1), "tle1": l1, "tle2": l2}
@@ -126,7 +126,7 @@ def main():
     lat = os.environ.get("STATION_LAT")
     lon = os.environ.get("STATION_LON")
     if not lat or not lon:
-        sys.exit("Brak STATION_LAT / STATION_LON (Settings → Secrets and variables → Actions → Variables)")
+        sys.exit("Missing STATION_LAT / STATION_LON (Settings → Secrets and variables → Actions → Variables)")
     lat, lon = float(lat), float(lon)
     alt = float(os.environ.get("STATION_ALT") or 220)
 
@@ -151,16 +151,16 @@ def main():
     sats = {}
     unmatched = []
     if refresh:
-        print(f"Pobieram TLE z Celestrak (stale={stale}, nowe={unknown}, mapa={changed_map})")
+        print(f"Fetching TLEs (stale={stale}, new={unknown}, map changed={changed_map})")
         celestrak = parse_tle(fetch({"GROUP": "active", "FORMAT": "tle"}))
         satnogs = fetch_satnogs()
-        print(f"  Celestrak: {len(celestrak)} obiektów, SatNOGS: {len(satnogs)}")
+        print(f"  Celestrak: {len(celestrak)} objects, SatNOGS: {len(satnogs)}")
         if not celestrak and not satnogs:
-            print("::warning::Nie udało się pobrać TLE z żadnego źródła, zostają poprzednie")
+            print("::warning::Could not fetch TLEs from any source, keeping the previous ones")
             sats = {n: prev_sats[n] for n in names if n in prev_sats}
             unmatched = [n for n in names if n not in sats]
         else:
-            catalog = celestrak + satnogs  # Celestrak ma pierwszeństwo (setdefault)
+            catalog = celestrak + satnogs  # Celestrak takes precedence (setdefault)
             idx = index_catalog(catalog)
             by_norad = {}
             for n_, l1, l2 in catalog:
@@ -177,7 +177,7 @@ def main():
                 else:
                     e = idx.get(norm(n))
                     if e is None:
-                        # zapytanie po nazwie (także obiekty spoza GROUP=active)
+                        # query by name (also finds objects outside GROUP=active)
                         got = parse_tle(fetch({"NAME": MODE_SUFFIX.sub("", n), "FORMAT": "tle"}))
                         time.sleep(1)
                         exact = [g for g in got if norm(re.sub(r"\s*\(.*\)", "", g[0])) == norm(n)]
@@ -187,21 +187,21 @@ def main():
                     if e:
                         e = dict(e, source="auto")
                 if not e and n in prev_sats:
-                    e = prev_sats[n]  # chwilowo niedostępne -> stare TLE
+                    e = prev_sats[n]  # temporarily unavailable -> keep the old TLE
                 if e:
                     sats[n] = dict(e, name=n)
                 else:
                     unmatched.append(n)
             fetched = iso(now)
     else:
-        print("TLE aktualne, przeliczam tylko odległości")
+        print("TLEs are fresh, only computing distances")
         sats = {n: prev_sats[n] for n in names if n in prev_sats}
         unmatched = [n for n in names if n not in sats]
 
     for n in unmatched:
-        print(f"  brak NORAD dla: {n} (dopisz do data/sat_map.json)")
+        print(f"  no NORAD ID for: {n} (add it to data/sat_map.json)")
 
-    # ---- odległości pakietów
+    # ---- packet distances
     ts = load.timescale()
     station = wgs84.latlon(lat, lon, elevation_m=alt)
     distances = dict(prev.get("distances", {}))
@@ -219,19 +219,19 @@ def main():
         el, _, dist = topo.altaz()
         km, elev = round(float(dist.km), 1), round(float(el.degrees), 1)
         distances[key] = {"km": km, "el": elev}
-        print(f"  {key}: {km} km, elewacja {elev}°")
-        # elewacja < -5° = raczej złe dopasowanie TLE, nie bierzemy do rekordu
+        print(f"  {key}: {km} km, elevation {elev}°")
+        # elevation < -5° most likely means a wrong TLE match, skip it for the record
         if elev > -5 and (not record or km > record["km"]):
             record = {"km": km, "sat": p["sat"], "t": p["t"], "el": elev}
 
-    # tylko pakiety, które są jeszcze w "recent"
+    # keep only packets that are still in "recent"
     keep = {f'{p["t"]}|{p["sat"]}' for p in stats.get("recent", [])}
     distances = {k: v for k, v in distances.items() if k in keep}
 
     out = {
         "updated": iso(now),
         "tle_fetched": fetched,
-        # ~1 km: pozycja na stronie jest publiczna
+        # ~1 km: the position on the site is public
         "station": {"lat": round(lat, 2), "lon": round(lon, 2), "alt": round(alt)},
         "sats": sorted(
             ({k: s[k] for k in ("name", "norad", "cat_name", "source", "tle1", "tle2") if k in s} for s in sats.values()),
@@ -241,13 +241,13 @@ def main():
         "record_distance": record,
         "distances": distances,
     }
-    # nie zmieniaj pliku, jeśli zmieniłby się tylko znacznik czasu
+    # do not rewrite the file if only the timestamp would change
     old = dict(prev, updated=None)
     if old == dict(out, updated=None):
-        print("Bez zmian")
+        print("No changes")
         return
     (DATA / "orbits.json").write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n")
-    print(f"Zapisano orbits.json: {len(sats)} satelitów, {len(unmatched)} bez NORAD, rekord: {record}")
+    print(f"Wrote orbits.json: {len(sats)} satellites, {len(unmatched)} without NORAD ID, record: {record}")
 
 
 if __name__ == "__main__":

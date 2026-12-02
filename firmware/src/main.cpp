@@ -1,6 +1,6 @@
-// sat-catcher: monitor stacji TinyGS na Wemos D1 mini.
-// Co 30 s czyta log http://<stacja>/cs, liczy statystyki (LittleFS),
-// co 2 h wysyła data/stats.json do GitHuba. Strona statusu na porcie 80, OTA.
+// sat-catcher: TinyGS station monitor on a Wemos D1 mini.
+// Every 30 s reads the log at http://<station>/cs and updates the statistics (LittleFS),
+// every 2 h pushes data/stats.json to GitHub. Status page on port 80, OTA.
 
 #include <ArduinoOTA.h>
 #include <ESP8266HTTPClient.h>
@@ -23,13 +23,13 @@ static ESP8266WebServer server(80);
 static const char* JSON_PATH = "/stats.json";
 
 struct Status {
-  time_t lastPoll = 0;       // ostatni udany odczyt /cs
+  time_t lastPoll = 0;       // last successful /cs poll
   int lastPollCode = 0;
   uint32_t lastPollBytes = 0;
   uint32_t pollOk = 0, pollFail = 0;
   time_t lastDashboard = 0;
   int lastDashboardCode = 0;
-  time_t lastPush = 0;       // ostatni udany push
+  time_t lastPush = 0;       // last successful push
   time_t lastPushTry = 0;
   int lastPushCode = 0;
   uint32_t pushOk = 0, pushFail = 0;
@@ -58,7 +58,7 @@ static void setError(const char* fmt, ...) {
 static void pollConsole() {
   WiFiClient wc;
   HTTPClient http;
-  http.useHTTP10(true);  // bez chunked -> prosty strumień
+  http.useHTTP10(true);  // no chunked encoding -> plain stream
   http.setTimeout(HTTP_TIMEOUT_MS);
   if (!http.begin(wc, "http://" TINYGS_HOST "/cs")) {
     setError("cs: begin failed");
@@ -110,7 +110,7 @@ static void pollConsole() {
                   (unsigned)stats.pollNewPackets(), (unsigned)stats.pollNewSessions());
 }
 
-// Szuka "Noise floor" w /dashboard i czyta pierwszą liczbę po nim.
+// Finds "Noise floor" in /dashboard and reads the first number after it.
 static void pollDashboard() {
   WiFiClient wc;
   HTTPClient http;
@@ -129,7 +129,7 @@ static void pollDashboard() {
   static const char pat[] = "Noise floor";
   size_t m = 0;
   bool found = false;
-  int after = 0;  // znaków po wzorcu
+  int after = 0;  // characters after the pattern
   char num[16];
   size_t nn = 0;
   unsigned long t0 = millis();
@@ -198,13 +198,13 @@ static bool pushStats() {
 // ---------------------------------------------------------------- web UI
 
 static String ago(time_t t) {
-  if (!t) return F("nigdy");
+  if (!t) return F("never");
   long s = (long)(time(nullptr) - t);
   char b[40], iso[24];
   formatIso(iso, sizeof(iso), t);
-  if (s < 120) snprintf(b, sizeof(b), "%lds temu", s);
-  else if (s < 7200) snprintf(b, sizeof(b), "%ld min temu", s / 60);
-  else snprintf(b, sizeof(b), "%ld h temu", s / 3600);
+  if (s < 120) snprintf(b, sizeof(b), "%lds ago", s);
+  else if (s < 7200) snprintf(b, sizeof(b), "%ld min ago", s / 60);
+  else snprintf(b, sizeof(b), "%ld h ago", s / 3600);
   return String(b) + F(" <small>(") + iso + F(")</small>");
 }
 
@@ -218,7 +218,7 @@ static void handleRoot() {
   const StatsData& d = stats.d();
   String h;
   h.reserve(2600);
-  h += F("<!doctype html><html lang=pl><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>"
+  h += F("<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>"
          "<title>sat-catcher</title><style>body{font:15px system-ui,sans-serif;margin:16px;max-width:640px;"
          "background:#fff;color:#111}td{padding:3px 10px 3px 0;vertical-align:top}small{color:#888}"
          ".e{color:#c00}button{margin:4px 6px 0 0;padding:6px 12px}"
@@ -233,30 +233,30 @@ static void handleRoot() {
   };
   char b[64];
   formatIso(b, sizeof(b), time(nullptr));
-  row(F("Czas"), timeValid() ? String(b) : String(F("<span class=e>brak NTP</span>")));
+  row(F("Time"), timeValid() ? String(b) : String(F("<span class=e>no NTP</span>")));
   row(F("Uptime"), String(millis() / 3600000) + F(" h ") + String(millis() / 60000 % 60) + F(" min"));
-  row(F("Ostatni odczyt /cs"), ago(st.lastPoll) + F(" · HTTP ") + st.lastPollCode + F(" · ") +
+  row(F("Last /cs poll"), ago(st.lastPoll) + F(" · HTTP ") + st.lastPollCode + F(" · ") +
                                    st.lastPollBytes + F(" B"));
-  row(F("Odczyty OK / błąd"), String(st.pollOk) + F(" / ") + st.pollFail);
+  row(F("Polls OK / failed"), String(st.pollOk) + F(" / ") + st.pollFail);
   row(F("Noise floor"), d.noiseFloor10 ? String(d.noiseFloor10 / 10.0f, 1) + F(" dBm · ") + ago(st.lastDashboard)
                                         : String(F("—")));
-  row(F("Pakiety"), String(d.totalPackets) + F(" (nieprzypisane: ") + d.unknownPackets + F(")"));
-  row(F("Satelity złapane / słuchane"), String(stats.satsWithPackets()) + F(" / ") + d.nSats);
-  row(F("Bieżąca sesja"), d.carrySat[0] ? String(d.carrySat) + F(" · ") + d.carryMode + F(" · ") +
+  row(F("Packets"), String(d.totalPackets) + F(" (unassigned: ") + d.unknownPackets + F(")"));
+  row(F("Satellites caught / listened"), String(stats.satsWithPackets()) + F(" / ") + d.nSats);
+  row(F("Current session"), d.carrySat[0] ? String(d.carrySat) + F(" · ") + d.carryMode + F(" · ") +
                                               String(d.carryFreq, 3) + F(" MHz")
                                         : String(F("—")));
-  row(F("Ostatni push"), ago(st.lastPush) + F(" · HTTP ") + st.lastPushCode);
-  row(F("Push OK / błąd"), String(st.pushOk) + F(" / ") + st.pushFail);
-  row(F("Zapis LittleFS"), ago(st.lastSave) + (stats.dirty() ? F(" · niezapisane zmiany") : F("")));
-  snprintf(b, sizeof(b), "%u B (blok %u B, frag. %u%%)", (unsigned)ESP.getFreeHeap(),
+  row(F("Last push"), ago(st.lastPush) + F(" · HTTP ") + st.lastPushCode);
+  row(F("Pushes OK / failed"), String(st.pushOk) + F(" / ") + st.pushFail);
+  row(F("LittleFS save"), ago(st.lastSave) + (stats.dirty() ? F(" · unsaved changes") : F("")));
+  snprintf(b, sizeof(b), "%u B (max block %u B, frag. %u%%)", (unsigned)ESP.getFreeHeap(),
            (unsigned)ESP.getMaxFreeBlockSize(), ESP.getHeapFragmentation());
-  row(F("Wolny heap"), b);
+  row(F("Free heap"), b);
   row(F("Wi-Fi"), String(WiFi.RSSI()) + F(" dBm · ") + WiFi.localIP().toString());
   row(F("Reset"), ESP.getResetReason());
-  if (st.lastError[0]) row(F("Ostatni błąd"), String(F("<span class=e>")) + st.lastError + F("</span> · ") + ago(st.lastErrorAt));
+  if (st.lastError[0]) row(F("Last error"), String(F("<span class=e>")) + st.lastError + F("</span> · ") + ago(st.lastErrorAt));
   h += F("</table><p><a href=/stats.json>stats.json</a></p>"
-         "<form method=post action=/poll style=display:inline><button>Odczytaj teraz</button></form>"
-         "<form method=post action=/push style=display:inline><button>Wyślij na GitHuba</button></form>");
+         "<form method=post action=/poll style=display:inline><button>Poll now</button></form>"
+         "<form method=post action=/push style=display:inline><button>Push to GitHub</button></form>");
   server.send(200, F("text/html; charset=utf-8"), h);
 }
 
@@ -308,9 +308,9 @@ void setup() {
   });
   ArduinoOTA.onError([](ota_error_t e) {
     Serial.printf("[ota] error %u\n", e);
-    LittleFS.begin();  // OTA się nie udało -> pracujemy dalej
+    LittleFS.begin();  // OTA failed -> keep running
   });
-  ArduinoOTA.begin();  // uruchamia też mDNS: sat-catcher.local
+  ArduinoOTA.begin();  // also starts mDNS: sat-catcher.local
 
   server.on("/", handleRoot);
   server.on("/stats.json", handleJson);
@@ -353,8 +353,8 @@ void loop() {
     if (stats.save()) st.lastSave = time(nullptr);
     else setError("LittleFS save failed");
   }
-  // Pierwszy push zaraz po pierwszym odczycie, potem co PUSH_INTERVAL_MS
-  // (także bez nowych pakietów: odświeża "updated" = status online na stronie).
+  // First push right after the first poll, then every PUSH_INTERVAL_MS
+  // (even without new packets: it refreshes "updated" = online status on the site).
   bool due = !firstPushDone ? st.pollOk > 0 : now - tPush >= pushDelayMs;
   if (pushNow || due) {
     pushNow = false;

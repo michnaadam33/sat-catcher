@@ -9,7 +9,7 @@
 #include "secrets.h"
 
 char githubLastError[96] = "";
-char githubSha[48] = "";  // sha bieżącej wersji pliku w repo (pusty = nieznany)
+char githubSha[48] = "";  // sha of the current file version in the repo (empty = unknown)
 
 static const char* HOST = "api.github.com";
 
@@ -22,7 +22,7 @@ static BearSSL::X509List* trustAnchors() {
 static bool connect(BearSSL::WiFiClientSecure& c) {
   c.setTrustAnchors(trustAnchors());
   c.setTimeout(HTTP_TIMEOUT_MS);
-  // Małe bufory wymagają MFLN po stronie serwera (api.github.com je wspiera).
+  // Small buffers need server-side MFLN (api.github.com supports it).
   if (c.probeMaxFragmentLength(HOST, 443, 512)) {
     c.setBufferSizes(512, 512);
   } else {
@@ -53,7 +53,7 @@ static void sendHeaders(Print& c, const char* method, const char* path, size_t c
   c.print(F("\r\n"));
 }
 
-// Czyta status i pomija nagłówki. Zwraca kod HTTP albo -1.
+// Reads the status line and skips headers. Returns the HTTP status or -1.
 static int readStatus(BearSSL::WiFiClientSecure& c) {
   String line = c.readStringUntil('\n');
   if (!line.startsWith("HTTP/1.")) return -1;
@@ -65,7 +65,7 @@ static int readStatus(BearSSL::WiFiClientSecure& c) {
   return code;
 }
 
-// Szuka w strumieniu pierwszego "sha":"..." (dla contents to sha pliku).
+// Finds the first "sha":"..." in the stream (for contents: the file sha).
 static bool scanSha(BearSSL::WiFiClientSecure& c, char* out, size_t cap) {
   static const char pat[] = "\"sha\":\"";
   size_t m = 0;
@@ -80,7 +80,7 @@ static bool scanSha(BearSSL::WiFiClientSecure& c, char* out, size_t cap) {
       m = (ch == pat[m]) ? m + 1 : (ch == pat[0] ? 1 : 0);
       continue;
     }
-    // w środku wartości
+    // inside the value
     size_t n = 0;
     while (ch >= 0 && ch != '"' && n < cap - 1) {
       out[n++] = (char)ch;
@@ -99,7 +99,7 @@ static bool fetchSha() {
   sendHeaders(c, "GET", GITHUB_PATH, 0);
   int code = readStatus(c);
   if (code == 404) {
-    githubSha[0] = 0;  // plik jeszcze nie istnieje
+    githubSha[0] = 0;  // the file does not exist yet
     c.stop();
     return true;
   }
@@ -146,7 +146,7 @@ static int putOnce(File& f, const char* repoPath, const char* message) {
   sendHeaders(c, "PUT", repoPath, total);
   c.write((const uint8_t*)head, hn);
 
-  uint8_t in[192];  // wielokrotność 3
+  uint8_t in[192];  // multiple of 3
   char out[256];
   f.seek(0);
   while (true) {
@@ -184,7 +184,7 @@ int githubPutFile(const char* localPath, const char* repoPath, const char* messa
   }
   int code = putOnce(f, repoPath, message);
   if (code == 409 || code == 422) {
-    // sha nieaktualne (np. ktoś edytował plik w repo) -> odśwież i ponów
+    // stale sha (e.g. the file was edited in the repo) -> refresh and retry
     Serial.printf("[gh] HTTP %d, refreshing sha\n", code);
     if (fetchSha()) code = putOnce(f, repoPath, message);
   }

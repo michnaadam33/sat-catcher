@@ -1,4 +1,4 @@
-Zdjęcia na stronę (brakujące są po prostu ukrywane):
+Images for the site (missing ones are simply hidden):
 
-- `station.jpg` — zdjęcie stacji w nagłówku (kwadrat, ~400×400)
-- `hw-station.jpg`, `hw-antenna.jpg`, `hw-lna.jpg`, `hw-lm2596.jpg`, `hw-d1mini.jpg` — sekcja „Sprzęt” (4:3)
+- `hero.jpg` — header background (wide, e.g. 1920×800; the station or the sky)
+- `hw-station.jpg`, `hw-antenna.jpg`, `hw-lna.jpg`, `hw-lm2596.jpg`, `hw-d1mini.jpg` — "Hardware" section (4:3)

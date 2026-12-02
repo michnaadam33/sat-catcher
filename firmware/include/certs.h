@@ -1,4 +1,4 @@
-// Główne CA dla api.github.com (łańcuch Sectigo ECC). Sprawdzone 2026-12-02:
+// Root CAs for api.github.com (Sectigo ECC chain). Checked 2026-12-02:
 //   *.github.com <- Sectigo Public Server Authentication CA DV E36 <- Root E46 (cross-sign: USERTrust ECC)
 #pragma once
 static const char GITHUB_CA_PEM[] PROGMEM = R"PEM(

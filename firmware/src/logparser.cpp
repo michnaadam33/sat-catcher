@@ -73,7 +73,7 @@ bool LogParser::parseTime(const char* s, uint32_t* out) {
 void LogParser::processLine() {
   uint32_t t;
   if (len_ < 9 || !parseTime(line_, &t)) {
-    // Linia bez godziny: kontynuacja poprzedniej, np. "[SX1278] SNR:\t\t4.000000 dB"
+    // Line without a timestamp: continuation of the previous one, e.g. "[SX1278] SNR:\t\t4.000000 dB"
     const char* q = strstr(line_, "SNR:");
     if (q && sigValid_) snr_ = strtof(q + 4, nullptr);
     return;
@@ -107,10 +107,10 @@ void LogParser::processLine() {
     return;
   }
 
-  // "[SX1278] RSSI:\t\t-114.000000 dBm" (SNR w tej samej albo w następnej linii bez godziny)
+  // "[SX1278] RSSI:\t\t-114.000000 dBm" (SNR on the same line or on the next one without a timestamp)
   p = strstr(body, "RSSI:");
   if (p) {
-    rssi_ = strtof(p + 5, nullptr);  // strtof pomija spacje i tabulatory
+    rssi_ = strtof(p + 5, nullptr);  // strtof skips spaces and tabs
     const char* s = strstr(p, "SNR:");
     snr_ = s ? strtof(s + 4, nullptr) : 0;
     sigTime_ = t;
@@ -118,7 +118,7 @@ void LogParser::processLine() {
     return;
   }
 
-  // Nieudane dekodowanie: sygnał nie należy do żadnego pakietu
+  // Failed decode: the signal belongs to no packet
   if (strstr(body, "CRC error")) {
     sigValid_ = false;
     return;

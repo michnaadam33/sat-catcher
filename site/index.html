@@ -1,64 +1,80 @@
 <!doctype html>
-<html lang="pl">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>KRK_RUCZAJ_433 · stacja TinyGS</title>
-<meta name="description" content="Stacja naziemna TinyGS KRK_RUCZAJ_433 w Krakowie: złapane satelity, pakiety, przeloty.">
+<title>KRK_RUCZAJ_433 · TinyGS ground station</title>
+<meta name="description" content="TinyGS ground station KRK_RUCZAJ_433 in Kraków, Poland: caught satellites, packets, passes.">
+<meta name="theme-color" content="#04070f">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📡</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div id="demo-banner" class="banner" hidden>Dane przykładowe (<code>?demo</code>) — nie są to prawdziwe odbiory stacji.</div>
+<canvas id="stars" aria-hidden="true"></canvas>
+<div id="demo-banner" class="banner" hidden>Sample data (<code>?demo</code>) — not real receptions of this station.</div>
 
 <header class="hero">
-  <img class="hero-photo" src="img/station.jpg" alt="Stacja KRK_RUCZAJ_433" onerror="this.remove()">
-  <div class="hero-text">
-    <p class="eyebrow">Stacja naziemna TinyGS · 433 MHz</p>
-    <h1 id="station-name">KRK_RUCZAJ_433</h1>
-    <p class="muted">Kraków-Ruczaj<span id="station-pos"></span></p>
-    <p class="status-line">
-      <span id="status" class="status">…</span>
-      <span id="noise" class="muted"></span>
-      <span id="updated" class="muted"></span>
-    </p>
+  <img class="hero-bg" src="img/hero.jpg" alt="" onerror="this.remove()">
+  <div class="hero-shade"></div>
+  <div class="hero-inner">
+    <p class="kicker">TinyGS ground station · 433 MHz</p>
+    <h1 class="title"><span id="station-name">KRK_RUCZAJ_433</span><small>Kraków · Poland</small></h1>
+    <div class="chips">
+      <span class="chip" id="status"><span class="dot"></span>…</span>
+      <span class="chip" id="listening" hidden></span>
+      <span class="chip" id="noise" hidden></span>
+      <span class="chip" id="station-pos" hidden></span>
+      <span class="chip" id="updated" hidden></span>
+    </div>
   </div>
 </header>
 
-<main>
-  <section class="counters" aria-label="Liczniki">
-    <div class="counter"><span class="num" id="c-packets">–</span><span class="lbl">pakietów</span></div>
-    <div class="counter"><span class="num" id="c-sats">–</span><span class="lbl">złapanych satelitów</span></div>
-    <div class="counter"><span class="num" id="c-days">–</span><span class="lbl">dni pracy</span></div>
+<main class="wrap">
+  <section class="stats" aria-label="Counters">
+    <div class="stat"><div class="num" id="c-packets">–</div><div class="lbl">packets</div></div>
+    <div class="stat"><div class="num" id="c-sats">–</div><div class="lbl">satellites caught</div></div>
+    <div class="stat"><div class="num" id="c-listened">–</div><div class="lbl">satellites listened to</div></div>
+    <div class="stat"><div class="num" id="c-record">–</div><div class="lbl">distance record</div></div>
+    <div class="stat"><div class="num" id="c-days">–</div><div class="lbl">days on air</div></div>
+  </section>
+
+  <section id="orbits-section">
+    <h2 class="sec">Next pass over Kraków</h2>
+    <div class="nextpass" id="next-pass">
+      <div class="who"><div class="sat">Computing orbits…</div></div>
+    </div>
   </section>
 
   <section id="collection">
-    <div class="section-head">
-      <h2>Kolekcja satelitów</h2>
-      <div class="toggle" role="group" aria-label="Widok">
-        <button type="button" data-view="groups" aria-pressed="true">Konstelacje</button>
-        <button type="button" data-view="list" aria-pressed="false">Lista</button>
+    <div class="sec-head">
+      <h2 class="sec">Satellite collection</h2>
+      <div class="toggle" role="group" aria-label="View">
+        <button type="button" data-view="groups" aria-pressed="true">Constellations</button>
+        <button type="button" data-view="list" aria-pressed="false">List</button>
       </div>
     </div>
-    <div class="progress-block">
+    <div class="panel progress-block">
       <p class="progress-text" id="progress-text">…</p>
       <div class="bar big" role="progressbar" id="progress-bar" aria-valuemin="0" aria-valuemax="100"><span></span></div>
-      <p class="note">Mianownik to satelity, których ta stacja słuchała<span id="supported-note"></span>.
-        Procent może się różnić od tego w aplikacji TinyGS.</p>
-      <p class="legend-badges"><span>🏆 rzadki (1–2 pakiety)</span><span>🆕 pierwszy odbiór w ostatnich 7 dniach</span></p>
+      <p class="note">The total counts the satellites this station has listened to<span id="supported-note"></span>.
+        The percentage may differ from the one in the TinyGS app.</p>
+      <p class="legend-badges"><span>🏆 rare (1–2 packets)</span><span>🆕 first received in the last 7 days</span></p>
     </div>
     <div id="groups"></div>
     <div id="flat" hidden>
       <div class="table-wrap">
         <table class="sortable" id="flat-table">
           <thead><tr>
-            <th data-key="name">Satelita</th>
-            <th data-key="constellation">Konstelacja</th>
-            <th data-key="count" class="r">Pakiety</th>
+            <th data-key="name">Satellite</th>
+            <th data-key="constellation">Constellation</th>
+            <th data-key="count" class="r">Packets</th>
             <th data-key="freq" class="r">MHz</th>
             <th data-key="best_rssi" class="r">RSSI</th>
             <th data-key="best_snr" class="r">SNR</th>
-            <th data-key="last" class="r">Ostatni</th>
+            <th data-key="last" class="r">Last</th>
           </tr></thead>
           <tbody></tbody>
         </table>
@@ -66,11 +82,18 @@
     </div>
   </section>
 
+  <section id="map-section">
+    <h2 class="sec">Live map</h2>
+    <p class="secsub" id="map-note">Positions of caught satellites, computed in your browser from TLEs.</p>
+    <div id="map" role="region" aria-label="Map of caught satellite positions"></div>
+  </section>
+
   <section id="recent-section">
-    <h2>Ostatnie pakiety</h2>
+    <h2 class="sec">Catch log</h2>
+    <p class="secsub">Latest decoded packets; the distance at reception is computed from the orbit.</p>
     <div class="table-wrap">
       <table id="recent">
-        <thead><tr><th>Czas</th><th>Satelita</th><th class="r">RSSI <span class="unit">dBm</span></th><th class="r">SNR <span class="unit">dB</span></th><th class="r">B</th><th class="r">km</th></tr></thead>
+        <thead><tr><th>Time</th><th>Satellite</th><th class="r">RSSI <span class="unit">dBm</span></th><th class="r">SNR <span class="unit">dB</span></th><th class="r">B</th><th class="r">km</th></tr></thead>
         <tbody></tbody>
       </table>
     </div>
@@ -78,65 +101,71 @@
   </section>
 
   <section id="daily-section">
-    <h2>Pakiety dziennie <span class="muted small">(30 dni)</span></h2>
-    <div class="chart" id="daily-chart"></div>
+    <h2 class="sec">Packets per day</h2>
+    <p class="secsub">Last 30 days.</p>
+    <div class="panel chart" id="daily-chart"></div>
   </section>
 
   <section id="records-section">
-    <h2>Rekordy</h2>
+    <h2 class="sec">Records</h2>
     <div class="records" id="records"></div>
   </section>
 
-  <section id="orbits-section">
-    <h2>Najbliższe przeloty</h2>
+  <section id="passes-section">
+    <h2 class="sec">Coming over</h2>
+    <p class="secsub">Passes in the next 24 hours peaking above 10°.</p>
     <div class="table-wrap">
       <table id="passes">
-        <thead><tr><th>Satelita</th><th>Kiedy</th><th class="r">Start</th><th class="r">Maks. el.</th><th class="r">Czas</th></tr></thead>
-        <tbody><tr><td colspan="5" class="muted">Liczę przeloty…</td></tr></tbody>
+        <thead><tr><th>Satellite</th><th>When</th><th class="r">AOS</th><th class="r">Peak</th><th class="r">Duration</th></tr></thead>
+        <tbody><tr><td colspan="5" class="muted">Computing passes…</td></tr></tbody>
       </table>
     </div>
     <p class="note" id="passes-note"></p>
-    <h2 class="sub-h">Mapa na żywo</h2>
-    <div id="map" role="region" aria-label="Mapa pozycji złapanych satelitów"></div>
-    <p class="note" id="map-note"></p>
   </section>
 
   <section id="hardware">
-    <h2>Sprzęt</h2>
+    <h2 class="sec">Hardware</h2>
+    <p class="secsub">From the antenna to this page.</p>
     <div class="hw-grid">
       <article class="hw">
         <img src="img/hw-station.jpg" alt="" onerror="this.remove()">
-        <h3>Stacja TinyGS</h3>
-        <p class="muted">Opis do uzupełnienia: płytka, moduł radiowy SX1278 (433 MHz).</p>
+        <p class="step">01 · Receive</p>
+        <h3>TinyGS station</h3>
+        <p>Description to be added: board, SX1278 radio module (433 MHz).</p>
       </article>
       <article class="hw">
         <img src="img/hw-antenna.jpg" alt="" onerror="this.remove()">
-        <h3>Antena</h3>
-        <p class="muted">Opis do uzupełnienia.</p>
+        <p class="step">02 · Antenna</p>
+        <h3>Antenna</h3>
+        <p>Description to be added.</p>
       </article>
       <article class="hw">
         <img src="img/hw-lna.jpg" alt="" onerror="this.remove()">
+        <p class="step">03 · Amplify</p>
         <h3>LNA</h3>
-        <p class="muted">Opis do uzupełnienia.</p>
+        <p>Description to be added.</p>
       </article>
       <article class="hw">
         <img src="img/hw-lm2596.jpg" alt="" onerror="this.remove()">
-        <h3>Zasilanie LM2596</h3>
-        <p class="muted">Przetwornica LM2596S-ADJ ustawiona na 5 V, zasila stację i monitor.</p>
+        <p class="step">04 · Power</p>
+        <h3>LM2596</h3>
+        <p>LM2596S-ADJ buck converter set to 5 V, powering the station and the monitor.</p>
       </article>
       <article class="hw">
         <img src="img/hw-d1mini.jpg" alt="" onerror="this.remove()">
-        <h3>Monitor: Wemos D1 mini</h3>
-        <p class="muted">ESP8266 w skrzynce stacji: co 30 s czyta log stacji, liczy statystyki
-          i co 2 h wysyła je do repozytorium, z którego zbudowana jest ta strona.</p>
+        <p class="step">05 · Monitor</p>
+        <h3>Wemos D1 mini</h3>
+        <p>An ESP8266 in the station enclosure: reads the station log every 30 s, keeps the statistics
+          and pushes them every 2 h to the repository this page is built from.</p>
       </article>
     </div>
   </section>
 </main>
 
-<footer class="muted small">
-  <p>Dane: stacja <a href="https://tinygs.com">TinyGS</a> KRK_RUCZAJ_433 → Wemos D1 mini → GitHub.
-    <a href="https://github.com/michnaadam33/sat-catcher">Kod źródłowy</a>.</p>
+<footer class="wrap foot">
+  <p>Station <strong>KRK_RUCZAJ_433</strong> on the <a href="https://tinygs.com">TinyGS</a> network ·
+    data: station → Wemos D1 mini → GitHub · orbits: Celestrak / SatNOGS, SGP4 ·
+    <a href="https://github.com/michnaadam33/sat-catcher">source code</a></p>
 </footer>
 
 <div id="tooltip" class="tooltip" role="status" hidden></div>

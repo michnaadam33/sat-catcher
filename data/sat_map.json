@@ -1,3 +1,3 @@
 {
-  "_help": "Ręczne mapowanie nazwa TinyGS -> numer NORAD, gdy automatyczne po nazwie nie działa. Lista niedopasowanych: pole 'unmatched' w data/orbits.json. Numery np. z app.tinygs.com/satellites lub db.satnogs.org."
+  "_help": "Manual TinyGS name -> NORAD ID mapping for satellites the automatic name match misses. Unmatched names are listed under 'unmatched' in data/orbits.json. Find IDs e.g. on db.satnogs.org or app.tinygs.com/satellites."
 }

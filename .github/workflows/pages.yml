@@ -1,11 +1,19 @@
-# Publikuje stronę: site/ + data/ -> GitHub Pages.
-# Uruchamia się po zmianie strony lub danych (także po pushu stats.json z D1 mini).
+# Publishes the site: site/ + data/ -> GitHub Pages.
+# Runs when the site or hand-edited data change; after a stats.json push from the
+# D1 mini it is called by the orbits workflow.
 name: pages
 
 on:
   push:
     branches: [main]
-    paths: ["site/**", "data/**", ".github/workflows/pages.yml"]
+    # stats.json and sat_map.json are published by the orbits workflow (after computing orbits);
+    # two parallel deployments from one push made deploy-pages fail
+    paths:
+      - "site/**"
+      - "data/**"
+      - "!data/stats.json"
+      - "!data/sat_map.json"
+      - ".github/workflows/pages.yml"
   workflow_dispatch:
   workflow_call:
 
@@ -27,8 +35,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: main   # przy wywołaniu z innego workflow: najnowsze dane, także świeży commit orbit
-      - name: Złóż stronę
+          ref: main   # when called from another workflow: latest data, including the fresh orbits commit
+      - name: Assemble site
         run: |
           mkdir _site
           cp -r site/. _site/
