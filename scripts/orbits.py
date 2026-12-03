@@ -25,6 +25,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA = Path(os.environ.get("SAT_DATA_DIR") or ROOT / "data")
 CELESTRAK = "https://celestrak.org/NORAD/elements/gp.php"
 SATNOGS = "https://db.satnogs.org/api/tle/?format=json"
+SATNOGS_SATS = "https://db.satnogs.org/api/satellites/?format=json"
 UA = {"User-Agent": "sat-catcher-orbits (GitHub Action)"}
 REFRESH_H = 20
 MODE_SUFFIX = re.compile(r"[\s_-]+(FSK|GFSK|GMSK|LORA|BPSK|AFSK)$", re.I)
@@ -98,6 +99,34 @@ def parse_tle(text):
     return out
 
 
+def fetch_satnogs_names():
+    """SatNOGS DB satellite names (incl. alternative names) -> NORAD ID.
+
+    Freshly launched objects are often listed in TLE catalogs only as 'OBJECT K'; SatNOGS
+    knows them by mission name. Its temporary IDs (98xxx/99xxx) are replaced by the real
+    catalog number in norad_follow_id once it is known.
+    """
+    try:
+        if os.environ.get("SATNOGS_SATS_FILE"):
+            data = json.loads(Path(os.environ["SATNOGS_SATS_FILE"]).read_text())
+        else:
+            data = json.loads(http_get(SATNOGS_SATS))
+    except Exception as ex:  # noqa: BLE001
+        print(f"  SatNOGS satellites: {ex}")
+        return {}
+    out = {}
+    for e in data:
+        if e.get("status") == "re-entered":
+            continue
+        norad = e.get("norad_follow_id") or e.get("norad_cat_id")
+        if not norad:
+            continue
+        for name in [e.get("name") or ""] + (e.get("names") or "").split(","):
+            if name.strip():
+                out.setdefault(norm(name), int(norad))
+    return out
+
+
 ALPHA5 = "ABCDEFGHJKLMNPQRSTUVWXYZ"  # without I and O
 
 
@@ -157,6 +186,7 @@ def main():
         print(f"Fetching TLEs (stale={stale}, new={unknown}, map changed={changed_map})")
         celestrak = parse_tle(fetch({"GROUP": "active", "FORMAT": "tle"}))
         satnogs = fetch_satnogs()
+        satnogs_names = fetch_satnogs_names()
         print(f"  Celestrak: {len(celestrak)} objects, SatNOGS: {len(satnogs)}")
         if not celestrak and not satnogs:
             print("::warning::Could not fetch TLEs from any source, keeping the previous ones")
@@ -179,6 +209,13 @@ def main():
                         e = {"cat_name": cn, "norad": norad, "tle1": l1, "tle2": l2, "source": "sat_map"}
                 else:
                     e = idx.get(norm(n))
+                    norad = satnogs_names.get(norm(n))
+                    if e is None and norad:
+                        # known to SatNOGS under its mission name -> TLE by catalog number
+                        got = [by_norad[norad]] if norad in by_norad else parse_tle(fetch({"CATNR": norad, "FORMAT": "tle"}))
+                        if got:
+                            cn, l1, l2 = got[0]
+                            e = {"cat_name": cn, "norad": norad, "tle1": l1, "tle2": l2}
                     if e is None:
                         # query by name (also finds objects outside GROUP=active)
                         got = parse_tle(fetch({"NAME": MODE_SUFFIX.sub("", n), "FORMAT": "tle"}))

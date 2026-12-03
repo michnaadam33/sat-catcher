@@ -1,3 +1,19 @@
 {
-  "_help": "Manual TinyGS name -> NORAD ID mapping for satellites the automatic name match misses. Unmatched names are listed under 'unmatched' in data/orbits.json. Find IDs e.g. on db.satnogs.org or app.tinygs.com/satellites."
+  "_help": "Manual TinyGS name -> NORAD ID mapping for satellites the automatic match (catalog names + SatNOGS DB names) misses. Unmatched names are listed under 'unmatched' in data/orbits.json.",
+  "_notes": {
+    "CSTP-2.11, Grifon-1, Norby-2": "catalog TLE names are 'OBJECT x'; IDs from SatNOGS DB (also found automatically now)",
+    "SM-3.1": "ID from a libre.space community post (unverified); SM-3.1_2TX is its second transmitter",
+    "Vladivostok-2": "ID from sonik.space; same launch as Grifon-1 (2025-12-28)",
+    "FossaSat-2E23": "listed in Celestrak as 'FOSSASA-2E23'",
+    "Orbital Temple": "launch failure, no NORAD ID exists",
+    "Tianqi": "generic TinyGS name for any Tianqi satellite, cannot be mapped",
+    "Grifon-2, MorSat-1, ANSAT-1, VM-3.1, FSKL5695-13": "no catalog number / TLE found yet (checked 2026-12-03)"
+  },
+  "Norby-2": 57179,
+  "CSTP-2.11": 61744,
+  "Grifon-1": 67281,
+  "SM-3.1": 67275,
+  "SM-3.1_2TX": 67275,
+  "Vladivostok-2": 67277,
+  "FossaSat-2E23": 66788
 }

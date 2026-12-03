@@ -20,6 +20,7 @@
   <img class="hero-bg" src="img/hero.jpg" alt="" onerror="this.remove()">
   <div class="hero-shade"></div>
   <div class="hero-inner">
+    <img class="hero-photo" src="img/station.jpg" alt="The KRK_RUCZAJ_433 antenna mast with the station enclosure" onerror="this.remove()">
     <p class="kicker">TinyGS ground station · 433 MHz</p>
     <h1 class="title"><span id="station-name">KRK_RUCZAJ_433</span><small>Kraków · Poland</small></h1>
     <div class="chips">
@@ -128,31 +129,33 @@
     <p class="secsub">From the antenna to this page.</p>
     <div class="hw-grid">
       <article class="hw">
-        <img src="img/hw-station.jpg" alt="" onerror="this.remove()">
+        <img src="img/hw-station.jpg" alt="Open enclosure with the LILYGO LoRa board and the buck converter" loading="lazy" onerror="this.remove()">
         <p class="step">01 · Receive</p>
         <h3>TinyGS station</h3>
-        <p>Description to be added: board, SX1278 radio module (433 MHz).</p>
+        <p>A LILYGO LoRa32 board (ESP32 + SX1278, 433 MHz) running the TinyGS firmware, in a weatherproof
+          junction box on the mast. It listens to whichever satellite the TinyGS network assigns and decodes its LoRa packets.</p>
       </article>
       <article class="hw">
-        <img src="img/hw-antenna.jpg" alt="" onerror="this.remove()">
+        <img src="img/hw-antenna.jpg" alt="Ground-plane antenna on top of the mast" loading="lazy" onerror="this.remove()">
         <p class="step">02 · Antenna</p>
         <h3>Antenna</h3>
-        <p>Description to be added.</p>
+        <p>A home-made ground-plane antenna for 433 MHz: a vertical radiator with sloping radials on top of a
+          white mast, with a clear view of the sky.</p>
       </article>
       <article class="hw">
-        <img src="img/hw-lna.jpg" alt="" onerror="this.remove()">
+        <img src="img/hw-lna.jpg" alt="" loading="lazy" onerror="this.remove()">
         <p class="step">03 · Amplify</p>
         <h3>LNA</h3>
         <p>Description to be added.</p>
       </article>
       <article class="hw">
-        <img src="img/hw-lm2596.jpg" alt="" onerror="this.remove()">
+        <img src="img/hw-lm2596.jpg" alt="LM2596 buck converter module inside the enclosure" loading="lazy" onerror="this.remove()">
         <p class="step">04 · Power</p>
         <h3>LM2596</h3>
         <p>LM2596S-ADJ buck converter set to 5 V, powering the station and the monitor.</p>
       </article>
       <article class="hw">
-        <img src="img/hw-d1mini.jpg" alt="" onerror="this.remove()">
+        <img src="img/hw-d1mini.jpg" alt="" loading="lazy" onerror="this.remove()">
         <p class="step">05 · Monitor</p>
         <h3>Wemos D1 mini</h3>
         <p>An ESP8266 in the station enclosure: reads the station log every 30 s, keeps the statistics
