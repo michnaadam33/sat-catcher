@@ -41,6 +41,7 @@ struct Status {
 static unsigned long tPoll = 0, tDash = 0, tPush = 0, tSave = 0;
 static bool pollNow = true, dashNow = true, pushNow = false, firstPushDone = false;
 static uint32_t pushDelayMs = 0;
+static uint32_t packetsAtPush = 0;  // totalPackets at the last successful push
 
 static bool timeValid() { return time(nullptr) > 1700000000; }
 
@@ -356,11 +357,17 @@ void loop() {
   // First push right after the first poll, then every PUSH_INTERVAL_MS
   // (even without new packets: it refreshes "updated" = online status on the site).
   bool due = !firstPushDone ? st.pollOk > 0 : now - tPush >= pushDelayMs;
+  // stats.json keeps only the last RECENT_N packets; push early before they roll over
+  // (a busy constellation such as Tianqi can deliver ~25 packets per hour)
+  bool busy = firstPushDone && stats.d().totalPackets - packetsAtPush >= PUSH_EARLY_PACKETS &&
+              now - tPush >= PUSH_EARLY_MIN_MS;
+  due = due || busy;
   if (pushNow || due) {
     pushNow = false;
     tPush = now;
     bool ok = pushStats();
     firstPushDone = true;
     pushDelayMs = ok ? PUSH_INTERVAL_MS : PUSH_RETRY_MS;
+    if (ok) packetsAtPush = stats.d().totalPackets;
   }
 }

@@ -41,6 +41,8 @@ repo only, permission *Contents: Read and write*. Tokens expire — upload a new
 - Dedup: events are chronological, so anything older than the last processed event is skipped;
   events within the same second are told apart by a hash (time + satellite + size).
 - Statistics live in LittleFS (`/stats.bin`), saved only on change, at most once a minute.
+- `stats.json` is pushed every 2 h, and earlier (at most every 15 min) after 40 new packets,
+  so the 50-packet `recent` list never rolls over between pushes.
 - The noise floor is read from `/dashboard` every 5 minutes.
 - Push via the GitHub Contents API: JSON is written to a file and streamed as base64 over HTTPS
   (BearSSL, 512 B buffers thanks to MFLN, certificate verification — Sectigo/USERTrust ECC roots
@@ -89,6 +91,10 @@ then the site is published.
   add them to `data/sat_map.json`.
 - Station position: repo variables `STATION_LAT`, `STATION_LON` (optional `STATION_ALT`, metres).
   `orbits.json` and the site only get it rounded to 0.01° (~1 km).
+- Constellations listened to as one (TinyGS logs just `Tianqi`): every packet is attributed to the
+  member that was highest above the station at reception (an estimate, marked ≈ on the site).
+  Members come from the catalog (`TIANQI-N`); per-member counts accumulate in `orbits.json` →
+  `inferred`, older packets stay as "Tianqi (unidentified)".
 - Passes (24 h, peak ≥ 10°) and the live map are computed in the browser (satellite.js, Leaflet).
 
 ## `data/stats.json` format

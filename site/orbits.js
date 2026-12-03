@@ -224,6 +224,8 @@ async function main() {
   const observer = { latitude: rad(station.lat), longitude: rad(station.lon), height: (station.alt ?? 220) / 1000 };
   const sats = [];
   for (const o of orbits.sats) {
+    // constellation members only matter once caught, otherwise they would flood the passes
+    if (o.member_of && !caught.has(o.name)) continue;
     try {
       sats.push({ name: o.name, rec: sat.twoline2satrec(o.tle1, o.tle2), caught: caught.has(o.name) });
     } catch { /* broken TLE */ }

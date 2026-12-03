@@ -31,6 +31,11 @@ REFRESH_H = 20
 MODE_SUFFIX = re.compile(r"[\s_-]+(FSK|GFSK|GMSK|LORA|BPSK|AFSK)$", re.I)
 # TinyGS listening modes, not satellites
 NOT_SATELLITES = re.compile(r"^(Surv[\w-]*|unknown)$", re.I)
+# Generic TinyGS names that stand for a whole constellation listened to at once. The log does
+# not say which member sent a packet, so each packet is attributed to the member that was
+# highest above the station at that moment (an estimate).
+GROUPS = {"Tianqi": re.compile(r"^TIANQI[\s-]?(\d+)\b", re.I)}
+MIN_ATTRIBUTION_EL = -2.0  # degrees; below this no member was really in view
 
 
 def now_utc():
@@ -169,6 +174,8 @@ def main():
         n = s["name"]
         if n not in names and not NOT_SATELLITES.match(n):
             names.append(n)
+    groups = [g for g in GROUPS if g in names]
+    names = [n for n in names if n not in GROUPS]
 
     prev_sats = {s["name"]: s for s in prev.get("sats", [])}
     fetched = prev.get("tle_fetched")
@@ -178,7 +185,9 @@ def main():
     unknown = [n for n in names if n not in prev_sats and n not in checked]
     changed_map = any(prev_sats.get(n, {}).get("norad") != int(v) for n, v in sat_map.items() if n in names)
     recent_fetch = fetched and now - parse_iso(fetched) < timedelta(hours=2)
-    refresh = stale or changed_map or "checked" not in prev or (unknown and not recent_fetch)
+    # constellation members come from the catalog, so a group without members needs a refresh
+    empty_groups = [g for g in groups if not any(v.get("member_of") == g for v in prev_sats.values())]
+    refresh = stale or changed_map or "checked" not in prev or empty_groups or (unknown and not recent_fetch)
 
     sats = {}
     unmatched = []
@@ -190,7 +199,7 @@ def main():
         print(f"  Celestrak: {len(celestrak)} objects, SatNOGS: {len(satnogs)}")
         if not celestrak and not satnogs:
             print("::warning::Could not fetch TLEs from any source, keeping the previous ones")
-            sats = {n: prev_sats[n] for n in names if n in prev_sats}
+            sats = {n: v for n, v in prev_sats.items() if n in names or v.get("member_of") in groups}
             unmatched = [n for n in names if n not in sats]
         else:
             catalog = celestrak + satnogs  # Celestrak takes precedence (setdefault)
@@ -232,11 +241,20 @@ def main():
                     sats[n] = dict(e, name=n)
                 else:
                     unmatched.append(n)
+            for g in groups:
+                for cn, l1, l2 in catalog:
+                    m = GROUPS[g].match(cn.strip())
+                    member = f"{g}-{int(m.group(1))}" if m else None
+                    if member and member not in sats:
+                        sats[member] = {"name": member, "cat_name": cn, "norad": norad_of(l1),
+                                        "tle1": l1, "tle2": l2, "source": "constellation", "member_of": g}
+                    elif member:
+                        sats[member]["member_of"] = g
             fetched = iso(now)
             checked = set(names)
     else:
         print(f"TLEs are fresh, only computing distances (not looked up yet: {unknown})")
-        sats = {n: prev_sats[n] for n in names if n in prev_sats}
+        sats = {n: v for n, v in prev_sats.items() if n in names or v.get("member_of") in groups}
         unmatched = [n for n in names if n not in sats]
 
     for n in unmatched:
@@ -247,23 +265,52 @@ def main():
     station = wgs84.latlon(lat, lon, elevation_m=alt)
     distances = dict(prev.get("distances", {}))
     record = prev.get("record_distance")
+    inferred = {k: v for k, v in prev.get("inferred", {}).items() if sats.get(k, {}).get("member_of")}
     objs = {}
+
+    def look(name, t):
+        if name not in objs:
+            s = sats[name]
+            objs[name] = EarthSatellite(s["tle1"], s["tle2"], name, ts)
+        el, _, dist = (objs[name] - station).at(t).altaz()
+        return round(float(dist.km), 1), round(float(el.degrees), 1)
+
     for p in stats.get("recent", []):
         key = f'{p["t"]}|{p["sat"]}'
-        if key in distances or p["sat"] not in sats:
+        if key in distances:
             continue
-        s = sats[p["sat"]]
-        if p["sat"] not in objs:
-            objs[p["sat"]] = EarthSatellite(s["tle1"], s["tle2"], s["name"], ts)
         t = ts.from_datetime(parse_iso(p["t"]))
-        topo = (objs[p["sat"]] - station).at(t)
-        el, _, dist = topo.altaz()
-        km, elev = round(float(dist.km), 1), round(float(el.degrees), 1)
-        distances[key] = {"km": km, "el": elev}
-        print(f"  {key}: {km} km, elevation {elev}°")
+        if p["sat"] in groups:
+            members = [n for n, v in sats.items() if v.get("member_of") == p["sat"]]
+            if not members:
+                continue
+            best = max(((n, *look(n, t)) for n in members), key=lambda x: x[2])
+            if best[2] < MIN_ATTRIBUTION_EL:
+                distances[key] = {"sat": None}  # processed, but no member was in view
+                continue
+            sat_name, km, elev = best
+            distances[key] = {"km": km, "el": elev, "sat": sat_name, "est": True}
+            i = inferred.setdefault(sat_name, {"count": 0, "first": p["t"], "last": p["t"],
+                                               "best_rssi": None, "best_snr": None, "min_snr": None})
+            i["count"] += 1
+            i["first"], i["last"] = min(i["first"], p["t"]), max(i["last"], p["t"])
+            if p.get("rssi") is not None:
+                i["best_rssi"] = p["rssi"] if i["best_rssi"] is None else max(i["best_rssi"], p["rssi"])
+            if p.get("snr") is not None:
+                i["best_snr"] = p["snr"] if i["best_snr"] is None else max(i["best_snr"], p["snr"])
+                i["min_snr"] = p["snr"] if i["min_snr"] is None else min(i["min_snr"], p["snr"])
+        elif p["sat"] in sats:
+            sat_name = p["sat"]
+            km, elev = look(sat_name, t)
+            distances[key] = {"km": km, "el": elev}
+        else:
+            continue
+        print(f"  {key}: {sat_name} {km} km, elevation {elev}°")
         # elevation < -5° most likely means a wrong TLE match, skip it for the record
         if elev > -5 and (not record or km > record["km"]):
-            record = {"km": km, "sat": p["sat"], "t": p["t"], "el": elev}
+            record = {"km": km, "sat": sat_name, "t": p["t"], "el": elev}
+            if p["sat"] in groups:
+                record["est"] = True
 
     # keep only packets that are still in "recent"
     keep = {f'{p["t"]}|{p["sat"]}' for p in stats.get("recent", [])}
@@ -275,13 +322,17 @@ def main():
         # ~1 km: the position on the site is public
         "station": {"lat": round(lat, 2), "lon": round(lon, 2), "alt": round(alt)},
         "sats": sorted(
-            ({k: s[k] for k in ("name", "norad", "cat_name", "source", "tle1", "tle2") if k in s} for s in sats.values()),
+            ({k: s[k] for k in ("name", "norad", "cat_name", "source", "member_of", "tle1", "tle2") if k in s}
+             for s in sats.values()),
             key=lambda s: s["name"],
         ),
         "unmatched": sorted(unmatched),
         "checked": sorted(checked & set(names)),
         "record_distance": record,
         "distances": distances,
+        # per-member statistics of packets attributed from a generic constellation name
+        "groups": {g: sorted(n for n, v in sats.items() if v.get("member_of") == g) for g in groups},
+        "inferred": dict(sorted(inferred.items())),
     }
     # do not rewrite the file if only the timestamp would change
     old = dict(prev, updated=None)

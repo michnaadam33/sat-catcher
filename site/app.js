@@ -65,7 +65,9 @@ function powerOf(name, constellation, meta) {
 }
 
 // Merges stats.listened, stats.satellites and supported.json into one list.
-function buildCollection(stats, meta, supported) {
+// A generic constellation name (e.g. "Tianqi") is split into its members using the
+// per-member packet attribution from orbits.json.
+function buildCollection(stats, meta, supported, orbits) {
   const byName = new Map();
   const get = (name) => {
     if (!byName.has(name)) byName.set(name, { name, count: 0, sessions: 0 });
@@ -79,13 +81,38 @@ function buildCollection(stats, meta, supported) {
   const supportedNames = Array.isArray(supported) ? supported : supported?.satellites ?? [];
   for (const n of supportedNames) get(typeof n === 'string' ? n : n.name);
 
+  for (const [group, members] of Object.entries(orbits?.groups ?? {})) {
+    const generic = byName.get(group);
+    if (!generic) continue;
+    let attributed = 0;
+    for (const m of members) {
+      const o = get(m);
+      const inf = orbits.inferred?.[m];
+      o.group = group;
+      o.freq ??= generic.freq;
+      o.mode ||= generic.mode;
+      if (inf && !o.count) {
+        Object.assign(o, { count: inf.count, first: inf.first, last: inf.last, best_rssi: inf.best_rssi,
+          best_snr: inf.best_snr, min_snr: inf.min_snr, est: true });
+        attributed += inf.count;
+      }
+    }
+    byName.delete(group);
+    // packets logged before attribution started (or with no member in view)
+    const rest = Math.max(0, (generic.count ?? 0) - attributed);
+    if (rest) {
+      const name = `${group} (unidentified)`;
+      byName.set(name, { ...generic, name, count: rest, group, unidentified: true });
+    }
+  }
+
   const weekAgo = Date.now() - NEW_DAYS * 86400e3;
   for (const o of byName.values()) {
-    o.constellation = constellationOf(o.name, meta);
+    o.constellation = o.group ?? constellationOf(o.name, meta);
     o.power = powerOf(o.name, o.constellation, meta);
     o.caught = o.count > 0;
-    o.rare = o.caught && o.count <= RARE_MAX;
-    o.fresh = o.caught && o.first && new Date(o.first) >= weekAgo;
+    o.rare = o.caught && !o.unidentified && o.count <= RARE_MAX;
+    o.fresh = o.caught && !o.unidentified && o.first && new Date(o.first) >= weekAgo;
   }
   return [...byName.values()];
 }
@@ -118,8 +145,9 @@ function renderHeader(stats, orbits) {
 function renderCounters(stats, coll, orbits) {
   const t = stats.totals ?? {};
   $('#c-packets').textContent = nf.format(t.packets ?? 0);
-  $('#c-sats').textContent = nf.format(coll.filter((s) => s.caught).length);
-  $('#c-listened').textContent = nf.format(coll.length);
+  const real = coll.filter((s) => !s.unidentified);
+  $('#c-sats').textContent = nf.format(real.filter((s) => s.caught).length);
+  $('#c-listened').textContent = nf.format(real.length);
   const rec = orbits?.record_distance;
   $('#c-record').textContent = rec ? `${nf.format(Math.round(rec.km))} km` : '–';
   if (rec) $('#c-record').title = `${rec.sat}, ${new Date(rec.t).toLocaleString(LOCALE)}`;
@@ -131,8 +159,9 @@ function renderCounters(stats, coll, orbits) {
 // ------------------------------------------------------------- collection
 
 function renderProgress(coll, supported) {
-  const total = coll.length;
-  const caught = coll.filter((s) => s.caught).length;
+  const real = coll.filter((s) => !s.unidentified);
+  const total = real.length;
+  const caught = real.filter((s) => s.caught).length;
   const pct = total ? Math.round((caught / total) * 100) : 0;
   $('#progress-text').innerHTML = `Caught <strong>${caught} of ${total}</strong> satellites (<strong>${pct}%</strong>)`;
   const bar = $('#progress-bar');
@@ -142,7 +171,8 @@ function renderProgress(coll, supported) {
 }
 
 function tileHtml(s) {
-  const badges = (s.rare ? '<span title="Rare: 1–2 packets">🏆</span>' : '') + (s.fresh ? '<span title="First received in the last 7 days">🆕</span>' : '');
+  const badges = (s.est ? '<span class="est" title="Estimated: packets logged as ' + esc(s.group) + ' are attributed to the member that was highest above the station at reception">≈</span>' : '')
+    + (s.rare ? '<span title="Rare: 1–2 packets">🏆</span>' : '') + (s.fresh ? '<span title="First received in the last 7 days">🆕</span>' : '');
   const freq = s.freq ? `${fmtNum(s.freq, 3)} MHz${s.mode ? ' · ' + esc(s.mode) : ''}` : s.mode ? esc(s.mode) : '–';
   const rows = [['Freq', freq]];
   if (s.power != null) rows.push(['TX power', `${esc(s.power)} dBm`]);
@@ -151,7 +181,8 @@ function tileHtml(s) {
     rows.push(['SNR', s.best_snr != null ? `${fmtNum(s.best_snr)} dB` : '–']);
     rows.push(['Last', timeTag(s.last)]);
   } else {
-    rows.push(['Listened', s.sessions ? `${s.sessions} ${plural(s.sessions, 'session', 'sessions')}` : 'not yet']);
+    rows.push(['Listened', s.group ? `with the ${esc(s.group)} constellation`
+      : s.sessions ? `${s.sessions} ${plural(s.sessions, 'session', 'sessions')}` : 'not yet']);
   }
   const big = s.caught
     ? `<div class="big">${nf.format(s.count)} <small>${plural(s.count, 'packet', 'packets')}</small></div>`
@@ -163,6 +194,8 @@ function tileHtml(s) {
   </article>`;
 }
 
+const COMPACT_MISSING = 6; // more uncaught members than this -> a compact list instead of tiles
+
 function renderGroups(coll) {
   const groups = new Map();
   for (const s of coll) {
@@ -170,17 +203,25 @@ function renderGroups(coll) {
     groups.get(s.constellation).push(s);
   }
   // constellations with the most caught satellites first; inside, caught ones by packet count
-  const ordered = [...groups.entries()].map(([name, sats]) => ({
-    name, sats, caught: sats.filter((s) => s.caught).length,
-    packets: sats.reduce((a, s) => a + s.count, 0),
-  })).sort((a, b) => b.caught - a.caught || b.packets - a.packets || a.name.localeCompare(b.name));
+  const ordered = [...groups.entries()].map(([name, sats]) => {
+    const real = sats.filter((s) => !s.unidentified);
+    return { name, sats, total: real.length, caught: real.filter((s) => s.caught).length,
+      packets: sats.reduce((a, s) => a + s.count, 0) };
+  }).sort((a, b) => b.caught - a.caught || b.packets - a.packets || a.name.localeCompare(b.name));
   $('#groups').innerHTML = ordered.map((g) => {
-    g.sats.sort((a, b) => b.caught - a.caught || b.count - a.count || b.sessions - a.sessions || a.name.localeCompare(b.name, LOCALE, { numeric: true }));
-    const frac = g.caught / g.sats.length;
-    return `<div class="constellation" style="--n:${Math.min(g.sats.length, 4)}">
-      <div class="const-head"><h3>${esc(g.name)}</h3><span class="frac">${g.caught}/${g.sats.length}</span></div>
+    g.sats.sort((a, b) => (a.unidentified ? 1 : 0) - (b.unidentified ? 1 : 0) || b.caught - a.caught || b.count - a.count
+      || b.sessions - a.sessions || a.name.localeCompare(b.name, LOCALE, { numeric: true }));
+    const missing = g.sats.filter((s) => !s.caught);
+    const compact = missing.length > COMPACT_MISSING;
+    const tiles = (compact ? g.sats.filter((s) => s.caught) : g.sats).map(tileHtml).join('');
+    const rest = compact ? `<div class="missing-list"><span class="lbl">Not caught yet (${missing.length})</span>
+        ${missing.map((s) => `<span class="pill" title="${s.freq ? fmtNum(s.freq, 3) + ' MHz' : ''}">${esc(s.name)}</span>`).join('')}</div>` : '';
+    const frac = g.total ? g.caught / g.total : 0;
+    const n = Math.min(Math.max(g.sats.length - (compact ? missing.length : 0), 1), 4);
+    return `<div class="constellation" style="--n:${compact ? 4 : n}">
+      <div class="const-head"><h3>${esc(g.name)}</h3><span class="frac">${g.caught}/${g.total}</span></div>
       <div class="bar"><span style="width:${(frac * 100).toFixed(1)}%"></span></div>
-      <div class="tiles">${g.sats.map(tileHtml).join('')}</div>
+      <div class="tiles">${tiles}</div>${rest}
     </div>`;
   }).join('') || '<p class="muted">No data yet.</p>';
 }
@@ -202,7 +243,7 @@ function renderFlat(coll) {
   $('#flat-table tbody').innerHTML = rows.map((s) => `<tr class="${s.caught ? '' : 'missing'}">
     <td>${esc(s.name)} ${s.rare ? '🏆' : ''}${s.fresh ? '🆕' : ''}</td>
     <td>${esc(s.constellation)}</td>
-    <td class="r">${s.caught ? nf.format(s.count) : `– <span class="small">(${s.sessions} listened)</span>`}</td>
+    <td class="r">${s.caught ? nf.format(s.count) + (s.est ? ' ≈' : '') : `– <span class="small">(${s.group ? 'group' : s.sessions + ' listened'})</span>`}</td>
     <td class="r">${s.freq ? fmtNum(s.freq, 3) : '–'}</td>
     <td class="r">${s.caught ? fmtNum(s.best_rssi) : '–'}</td>
     <td class="r">${s.caught ? fmtNum(s.best_snr) : '–'}</td>
@@ -243,7 +284,13 @@ const RECENT_SHOWN = 10;
 
 function distCell(orbits, r) {
   const d = orbits?.distances?.[`${r.t}|${r.sat}`];
-  return d ? `<span title="elevation ${fmtNum(d.el)}°">${nf.format(Math.round(d.km))}</span>` : '–';
+  return d?.km != null ? `<span title="elevation ${fmtNum(d.el)}°">${nf.format(Math.round(d.km))}</span>` : '–';
+}
+
+// "Tianqi" packets show the attributed member, e.g. "Tianqi-23 ≈".
+function satCell(orbits, r) {
+  const d = orbits?.distances?.[`${r.t}|${r.sat}`];
+  return d?.est && d.sat ? `<span title="Logged as ${esc(r.sat)}; attributed by orbit (estimate)">${esc(d.sat)} <span class="est">≈</span></span>` : esc(r.sat);
 }
 
 function renderRecent(stats, orbits, all = false) {
@@ -255,7 +302,7 @@ function renderRecent(stats, orbits, all = false) {
   more.onclick = () => renderRecent(stats, orbits, true);
   $('#recent tbody').innerHTML = rows.map((r) => `<tr>
     <td title="${esc(new Date(r.t).toLocaleString(LOCALE))}">${fmtDateTime(r.t)}</td>
-    <td>${esc(r.sat)}</td>
+    <td>${satCell(orbits, r)}</td>
     <td class="r">${fmtNum(r.rssi)}</td>
     <td class="r">${fmtNum(r.snr)}</td>
     <td class="r">${r.len}</td>
@@ -354,7 +401,7 @@ function renderRecords(stats, coll, orbits) {
   }
   const rec = orbits?.record_distance;
   cards.push(['Distance record', rec ? `${nf.format(Math.round(rec.km))} km` : '–',
-    rec ? `${esc(rec.sat)} · ${fmtDateTime(rec.t)} · elevation ${fmtNum(rec.el)}°` : 'computed from orbits after the first packet']);
+    rec ? `${esc(rec.sat)}${rec.est ? ' (≈ attributed)' : ''} · ${fmtDateTime(rec.t)} · elevation ${fmtNum(rec.el)}°` : 'computed from orbits after the first packet']);
 
   $('#records').innerHTML = cards.map(([l, v, s]) => `<div class="record"><div class="lbl">${l}</div><div class="val">${v}</div><div class="sub muted">${s}</div></div>`).join('');
 }
@@ -423,7 +470,7 @@ async function main() {
   const [meta, supported, orbits] = await Promise.all([
     getJson('sat_meta.json', true), getJson('supported.json', true), getJson(DEMO ? 'sample/orbits.json' : 'orbits.json', true),
   ]);
-  const coll = buildCollection(stats, meta ?? {}, supported);
+  const coll = buildCollection(stats, meta ?? {}, supported, orbits);
 
   renderHeader(stats, orbits);
   renderCounters(stats, coll, orbits);
