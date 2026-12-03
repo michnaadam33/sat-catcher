@@ -9,6 +9,7 @@ struct Diagnostics {
   int lastPollCode = 0;
   uint32_t lastPollBytes = 0;
   uint32_t pollOk = 0, pollFail = 0;
+  uint32_t connectRetries = 0;  // station connections that succeeded only on a second attempt
   time_t lastDashboard = 0;  // last noise floor reading
   time_t lastPush = 0;       // last successful push
   int lastPushCode = 0;

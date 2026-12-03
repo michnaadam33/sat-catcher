@@ -61,7 +61,8 @@ void handleRoot() {
   row(F("Time"), timeutil::clockValid() ? String(b) : String(F("<span class=e>no NTP</span>")));
   row(F("Uptime"), String(millis() / cfg::HOUR_MS) + F(" h ") + String(millis() / cfg::MINUTE_MS % 60) + F(" min"));
   row(F("Last /cs poll"), ago(diag.lastPoll) + F(" · HTTP ") + diag.lastPollCode + F(" · ") + diag.lastPollBytes + F(" B"));
-  row(F("Polls OK / failed"), String(diag.pollOk) + F(" / ") + diag.pollFail);
+  row(F("Polls OK / failed"), String(diag.pollOk) + F(" / ") + diag.pollFail + F(" · connect retries ") +
+                                  diag.connectRetries);
   row(F("Noise floor"), d.noiseFloor10 ? String(d.noiseFloor10 / 10.0f, 1) + F(" dBm · ") + ago(diag.lastDashboard)
                                        : String(F("—")));
   row(F("Packets"), String(d.totalPackets) + F(" (unassigned: ") + d.unknownPackets + F(")"));

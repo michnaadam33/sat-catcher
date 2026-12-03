@@ -2,6 +2,8 @@
 
 #include <ESP8266HTTPClient.h>
 #include <ESP8266WiFi.h>
+#include <lwip/etharp.h>
+#include <lwip/netif.h>
 
 #include "diagnostics.h"
 #include "secrets.h"
@@ -12,24 +14,61 @@ namespace {
 
 LogParser parser;
 
-// GET http://<station><path> with the panel's basic auth. On success the body is ready to stream.
-bool get(HTTPClient& http, WiFiClient& wc, const char* path, int* codeOut = nullptr) {
-  http.useHTTP10(true);  // no chunked transfer encoding -> the body is a plain stream
-  http.setTimeout(cfg::HTTP_TIMEOUT_MS);
-  String url = String(F("http://" TINYGS_HOST)) + path;
-  if (!http.begin(wc, url)) {
-    reportError("%s: begin failed", path);
-    return false;
-  }
-  http.setAuthorization(TINYGS_USER, TINYGS_PASS);
-  int code = http.GET();
-  if (codeOut) *codeOut = code;
-  if (code != HTTP_CODE_OK) {
-    reportError("%s: HTTP %d %s", path, code, code < 0 ? http.errorToString(code).c_str() : "");
-    http.end();
-    return false;
+constexpr uint32_t ARP_WAIT_MS = 5000;
+constexpr uint32_t ARP_RETRY_MS = 250;
+constexpr int CONNECT_ATTEMPTS = 2;
+
+// Makes sure the station's MAC address is in the ARP cache before connecting. After a reboot the
+// cache is empty and lwIP drops the TCP SYN that triggers the ARP request instead of queueing it,
+// so the first connection depends on a SYN retransmission. Returns false if still unresolved.
+bool resolveStation() {
+  ip4_addr_t ip;
+  if (!ip4addr_aton(TINYGS_HOST, &ip) || !netif_default) return false;
+  struct eth_addr* mac;
+  const ip4_addr_t* cached;
+  uint32_t t0 = millis();
+  while (etharp_find_addr(netif_default, &ip, &mac, &cached) < 0) {
+    if (millis() - t0 >= ARP_WAIT_MS) return false;
+    etharp_request(netif_default, &ip);
+    delay(ARP_RETRY_MS);  // also yields to the Wi-Fi stack, which delivers the reply
   }
   return true;
+}
+
+// GET http://<station><path> with the panel's basic auth. On success the body is ready to stream.
+//
+// The station (an ESP32 with Wi-Fi power save) occasionally does not answer a connection attempt,
+// mostly right after this board reboots; one fresh attempt nearly always succeeds, so a failed
+// connect is retried once before it is reported.
+bool get(HTTPClient& http, WiFiClient& wc, const char* path, int* codeOut = nullptr) {
+  const String url = String(F("http://" TINYGS_HOST)) + path;
+  int code = 0;
+  for (int attempt = 1; attempt <= CONNECT_ATTEMPTS; attempt++) {
+    bool arpOk = resolveStation();
+    http.useHTTP10(true);  // no chunked transfer encoding -> the body is a plain stream
+    http.setTimeout(cfg::HTTP_TIMEOUT_MS);
+    if (!http.begin(wc, url)) {
+      reportError("%s: begin failed", path);
+      return false;
+    }
+    http.setAuthorization(TINYGS_USER, TINYGS_PASS);
+    uint32_t t0 = millis();
+    code = http.GET();
+    if (codeOut) *codeOut = code;
+    if (code == HTTP_CODE_OK) return true;
+    http.end();
+    if (code == HTTPC_ERROR_CONNECTION_FAILED && attempt < CONNECT_ATTEMPTS) {
+      diag.connectRetries++;
+      Serial.printf("[station] %s: connect failed after %u ms (ARP %s), retrying\n", path,
+                    (unsigned)(millis() - t0), arpOk ? "ok" : "unresolved");
+      continue;
+    }
+    reportError("%s: HTTP %d %s (after %u ms, ARP %s)", path, code,
+                code < 0 ? http.errorToString(code).c_str() : "", (unsigned)(millis() - t0),
+                arpOk ? "ok" : "unresolved");
+    return false;
+  }
+  return false;
 }
 
 }  // namespace
