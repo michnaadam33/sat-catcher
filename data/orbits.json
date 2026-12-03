@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-03T08:02:38Z",
+ "updated": "2026-12-03T08:10:09Z",
  "tle_fetched": "2026-12-03T08:02:38Z",
  "station": {
   "lat": 50.02,
@@ -236,8 +236,11 @@
   "ANSAT-1",
   "FSKL5695-13",
   "Grifon-2",
+  "HUCSat",
   "MorSat-1",
+  "Norbi",
   "Orbital Temple",
+  "Polytech_Universe-5",
   "Tianqi",
   "VM-3.1"
  ],
@@ -288,6 +291,10 @@
   "2026-12-03T06:14:38Z|CSTP-2.2": {
    "km": 1212.3,
    "el": 15.1
+  },
+  "2026-12-03T07:43:58Z|CSTP-2.11": {
+   "km": 462.2,
+   "el": 54.0
   }
  }
 }
