@@ -4,7 +4,7 @@
   "description": "Static site of the TinyGS station KRK_RUCZAJ_433 (no build step; package.json only for tests)",
   "type": "module",
   "scripts": {
-    "test": "node --test tests/"
+    "test": "node --test tests/*.test.js"
   },
   "engines": {
     "node": ">=18"
