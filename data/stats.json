@@ -1,4 +1,4 @@
-{"station":{"name":"KRK_RUCZAJ_433","updated":"2026-12-03T13:25:29Z","listening":{"sat":"Surveillance-400","mode":"LoRa","freq":402.100,"since":"2026-12-03T13:25:02Z"},"noise_floor":-148.0},"totals":{"packets":412,"satellites":19,"listened":60,"unknown_packets":4,"since":"2026-12-02T19:42:32Z"}
+{"station":{"name":"KRK_RUCZAJ_433","updated":"2026-12-03T13:28:07Z","listening":{"sat":"Surveillance-400","mode":"LoRa","freq":401.318,"since":"2026-12-03T13:28:02Z"},"noise_floor":-120.0},"totals":{"packets":412,"satellites":19,"listened":60,"unknown_packets":4,"since":"2026-12-02T19:42:32Z"}
 ,"satellites":[
 {"name":"CSTP-2.11","count":1,"first":"2026-12-03T07:43:58Z","last":"2026-12-03T07:43:58Z","best_rssi":-127.3,"best_snr":-9.3,"min_snr":-9.3,"freq":437.982,"mode":"LoRa"}
 ,{"name":"SM-3.1","count":4,"first":"2026-12-02T21:18:14Z","last":"2026-12-03T08:44:17Z","best_rssi":-126.5,"best_snr":-7.5,"min_snr":-11.8,"freq":435.137,"mode":"LoRa"}
@@ -22,9 +22,9 @@
 ,"listened":[
 {"name":"Surve-260425-K4KDR","sessions":5,"last":"2026-12-03T07:01:02Z","freq":430.627,"mode":"LoRa"}
 ,{"name":"Orbital Temple","sessions":6,"last":"2026-12-03T11:45:02Z","freq":468.497,"mode":"LoRa"}
-,{"name":"Surveillance-400","sessions":77,"last":"2026-12-03T13:25:02Z","freq":402.100,"mode":"LoRa"}
+,{"name":"Surveillance-400","sessions":78,"last":"2026-12-03T13:28:02Z","freq":401.318,"mode":"LoRa"}
 ,{"name":"Norby-2","sessions":6,"last":"2026-12-03T10:19:02Z","freq":436.497,"mode":"LoRa"}
-,{"name":"Surveillance-435","sessions":77,"last":"2026-12-03T13:19:02Z","freq":436.929,"mode":"LoRa"}
+,{"name":"Surveillance-435","sessions":78,"last":"2026-12-03T13:26:02Z","freq":436.688,"mode":"LoRa"}
 ,{"name":"Surve-260423-K4KDR","sessions":5,"last":"2026-12-03T08:36:02Z","freq":430.747,"mode":"LoRa"}
 ,{"name":"CSTP-2.11","sessions":6,"last":"2026-12-03T09:19:02Z","freq":437.982,"mode":"LoRa"}
 ,{"name":"SM-3.1_2TX","sessions":2,"last":"2026-12-02T19:47:55Z","freq":436.072,"mode":"LoRa"}
