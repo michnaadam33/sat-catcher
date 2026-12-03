@@ -20,10 +20,12 @@ cp include/secrets.example.h include/secrets.h   # fill in Wi-Fi, station passwo
 pio test -e native                # log parser tests (on the PC)
 pio run -e d1_mini -t upload      # first upload over USB (CH340, /dev/ttyUSB0)
 pio device monitor                # serial logs
-OTA_PASSWORD=... pio run -e ota -t upload   # later uploads over Wi-Fi (sat-catcher.local)
+pio run -e ota -t upload          # later uploads over Wi-Fi (sat-catcher.local)
 ```
 
-A `"` inside a password in `secrets.h` must be escaped as `\"`.
+A `"` inside a password in `secrets.h` must be escaped as `\"`. OTA uploads read the password from
+`secrets.h` (or the `OTA_PASSWORD` env variable) via `ota_upload.py`, which calls espota without a
+shell, so characters like `$ * ?` in the password are fine.
 
 **GitHub token**: Settings → Developer settings → Fine-grained tokens → access to the `sat-catcher`
 repo only, permission *Contents: Read and write*. Tokens expire — upload a new one over OTA.
