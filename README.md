@@ -1,14 +1,36 @@
 # sat-catcher — TinyGS station KRK_RUCZAJ_433
 
-A monitor and a public page for my [TinyGS](https://tinygs.com) ground station **KRK_RUCZAJ_433**
-(433 MHz, Kraków, Poland): **https://michnaadam33.github.io/sat-catcher/**
+[![ci](https://github.com/michnaadam33/sat-catcher/actions/workflows/ci.yml/badge.svg)](https://github.com/michnaadam33/sat-catcher/actions/workflows/ci.yml)
 
-- `firmware/` — a Wemos D1 mini (ESP8266) in the station enclosure: reads the station log
-  (`http://<station>/cs`) every 30 s, keeps statistics and pushes `data/stats.json` to this repo every 2 h.
-- `site/` — a static page (GitHub Pages): satellite collection, catch log, charts, records,
-  upcoming passes and a live map.
-- `data/` — data for the site (`stats.json` is written by the D1 mini, `orbits.json` by a GitHub Action).
-- `scripts/`, `.github/workflows/` — site deployment (`pages.yml`), TLEs and orbits (`orbits.yml`).
+A monitor and a public page for my [TinyGS](https://tinygs.com) ground station **KRK_RUCZAJ_433**
+(433 MHz LoRa, Kraków, Poland): **https://michnaadam33.github.io/sat-catcher/**
+
+The station itself (a LILYGO LoRa32 running the TinyGS firmware) only exposes a small web panel
+with a rolling console log. sat-catcher turns that log into a persistent history of every
+satellite the station has heard, and publishes it as a static site — with no server to run.
+
+```
+ TinyGS station ──HTTP /cs──▶ Wemos D1 mini ──GitHub Contents API──▶ data/stats.json
+ (ESP32+SX1278)   every 30 s   parse, dedup,     every 2 h (or after          │
+                               keep stats         40 new packets)             ▼
+                                                              GitHub Action "orbits"
+                                                              TLEs (Celestrak, SatNOGS),
+                                                              distances, constellation attribution
+                                                                              │
+                                                                              ▼
+                                                              GitHub Pages: site/ + data/
+                                                              passes and live map computed
+                                                              in the browser (SGP4)
+```
+
+| Path | What |
+|---|---|
+| `firmware/` | Wemos D1 mini (ESP8266, PlatformIO, Arduino C++) in the station enclosure |
+| `scripts/orbits.py` | TLE lookup, packet distances and constellation attribution → `data/orbits.json` |
+| `site/` | static page, plain ES modules, no build step |
+| `data/` | site data: `stats.json` (from the D1 mini), `orbits.json` (from the Action), hand-edited JSON |
+| `tests/` | Python and JavaScript unit tests (firmware tests live in `firmware/test/`) |
+| `.github/workflows/` | `ci.yml` (build + tests), `orbits.yml` (orbits → publish), `pages.yml` (deploy) |
 
 ## Firmware
 
@@ -17,7 +39,7 @@ Requires [PlatformIO](https://platformio.org) (`pipx install platformio`).
 ```sh
 cd firmware
 cp include/secrets.example.h include/secrets.h   # fill in Wi-Fi, station password, GitHub token
-pio test -e native                # log parser tests (on the PC)
+pio test -e native                # unit tests on the PC (log parser, scheduling)
 pio run -e d1_mini -t upload      # first upload over USB (CH340, /dev/ttyUSB0)
 pio device monitor                # serial logs
 pio run -e ota -t upload          # later uploads over Wi-Fi (sat-catcher.local)
@@ -32,6 +54,23 @@ repo only, permission *Contents: Read and write*. Tokens expire — upload a new
 
 **Status page**: `http://sat-catcher.local/` — last poll, last push, errors, free heap; buttons
 "Poll now" / "Push to GitHub" (user `admin`, password = `OTA_PASSWORD`); `/stats.json` — live data.
+
+### Code layout
+
+| File | Responsibility |
+|---|---|
+| `src/main.cpp` | setup and the main loop: Wi-Fi, NTP, OTA, timers |
+| `src/station_client.*` | HTTP client for the station panel: `/cs` log, `/dashboard` noise floor |
+| `src/logparser.*` | streaming, platform-independent parser of the console log (unit-tested) |
+| `src/stats.*`, `src/stats_json.cpp` | statistics model, LittleFS persistence, streamed `stats.json` export |
+| `src/schedule.h` | poll intervals and the push policy (unit-tested) |
+| `src/github.*` | GitHub Contents API client over BearSSL with streamed base64 upload |
+| `src/status_page.*` | local status page and manual actions |
+| `src/timeutil.*`, `src/streamutil.*`, `src/diagnostics.h` | small shared helpers |
+
+The ESP8266 has ~40 KB of free heap, so nothing is buffered whole: the log is parsed as it
+streams in, `stats.json` is written to flash by a streaming JSON writer and uploaded as base64 in
+192-byte chunks, and TLS uses 512-byte buffers (MFLN).
 
 ### How it works
 
@@ -58,8 +97,17 @@ current spikes). Do not connect USB and the 5 V supply at the same time.
 
 ## Site
 
-Static HTML/CSS/JS in `site/`, no framework. GitHub Pages source: **GitHub Actions**
-(Settings → Pages).
+Static HTML/CSS and plain ES modules in `site/js/`, no framework and no build step. GitHub Pages
+source: **GitHub Actions** (Settings → Pages).
+
+| Module | Responsibility |
+|---|---|
+| `main.js` | entry point: load data, render sections |
+| `data.js` | fetches the JSON files (`?demo` switches to `data/sample/`) |
+| `collection.js` | pure model: merges listened/caught satellites, constellations, attribution (unit-tested) |
+| `summary.js`, `collection-view.js`, `activity.js` | hero chips and counters; collection; catch log, chart, records |
+| `orbits.js` | passes and the Leaflet map; satellite.js and Leaflet are loaded lazily from CDNs |
+| `starfield.js`, `util.js` | background animation; formatting and DOM helpers |
 
 Local preview (from the repo root):
 
@@ -98,6 +146,16 @@ then the site is published.
   Members come from the catalog (`TIANQI-N`); per-member counts accumulate in `orbits.json` →
   `inferred`, older packets stay as "Tianqi (unidentified)".
 - Passes (24 h, peak ≥ 10°) and the live map are computed in the browser (satellite.js, Leaflet).
+
+## Tests
+
+```sh
+cd firmware && pio test -e native    # C++: log parser, scheduling
+pip install -r scripts/requirements.txt pytest && pytest tests/   # Python: orbits.py
+npm test                             # JavaScript: site collection model (Node 18+, no dependencies)
+```
+
+All three run in CI (`.github/workflows/ci.yml`), together with a firmware build.
 
 ## `data/stats.json` format
 

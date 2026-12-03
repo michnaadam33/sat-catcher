@@ -3,11 +3,15 @@
 #include <stdlib.h>
 #include <string.h>
 
-static void copyStr(char* dst, size_t cap, const char* src, size_t n) {
+namespace {
+
+void copyStr(char* dst, size_t cap, const char* src, size_t n) {
   if (n >= cap) n = cap - 1;
   memcpy(dst, src, n);
   dst[n] = 0;
 }
+
+}  // namespace
 
 void LogParser::begin(LogHandler* h, const char* carrySat, const char* carryMode,
                       float carryFreq) {
@@ -20,7 +24,6 @@ void LogParser::begin(LogHandler* h, const char* carrySat, const char* carryMode
   freq_ = carryFreq;
   carried_ = sat_[0] != 0;
   sigValid_ = false;
-  lines_ = 0;
 }
 
 void LogParser::feed(const char* data, size_t n) {
@@ -78,7 +81,6 @@ void LogParser::processLine() {
     if (q && sigValid_) snr_ = strtof(q + 4, nullptr);
     return;
   }
-  lines_++;
   const char* body = line_ + 9;
 
   // "Starting to listen to FossaSat-2E19 @ LoRa mode @ 401.7000 MHz"

@@ -4,8 +4,8 @@
 #include <stddef.h>
 #include <stdint.h>
 
-static const size_t SAT_NAME_LEN = 32;  // incl. terminator
-static const size_t MODE_LEN = 8;
+constexpr size_t SAT_NAME_LEN = 32;  // incl. terminator
+constexpr size_t MODE_LEN = 8;
 
 struct ListenEvent {
   uint32_t secOfDay;  // station-local time of day
@@ -42,11 +42,8 @@ class LogParser {
   void feed(char c);
   void end();
 
-  // Session active at the end of the log (to carry into the next poll).
+  // Satellite of the session active at the end of the log.
   const char* currentSat() const { return sat_; }
-  const char* currentMode() const { return mode_; }
-  float currentFreq() const { return freq_; }
-  uint32_t linesParsed() const { return lines_; }
 
  private:
   void processLine();
@@ -66,5 +63,4 @@ class LogParser {
   bool sigValid_ = false;
   uint32_t sigTime_ = 0;
   float rssi_ = 0, snr_ = 0;
-  uint32_t lines_ = 0;
 };
