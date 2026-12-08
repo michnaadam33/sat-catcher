@@ -1,13 +1,13 @@
-{"station":{"name":"KRK_RUCZAJ_433","updated":"2026-12-08T00:33:01Z","listening":{"sat":"Surv-ET-001","mode":"LoRa","freq":465.498,"since":"2026-12-08T00:32:48Z"},"noise_floor":-141.0},"totals":{"packets":1947,"satellites":45,"listened":62,"unknown_packets":4,"since":"2026-12-02T19:42:32Z"}
+{"station":{"name":"KRK_RUCZAJ_433","updated":"2026-12-08T00:43:00Z","listening":{"sat":"Surveillance-435","mode":"LoRa","freq":435.247,"since":"2026-12-08T00:40:48Z"},"noise_floor":-109.0},"totals":{"packets":1950,"satellites":45,"listened":62,"unknown_packets":4,"since":"2026-12-02T19:42:32Z"}
 ,"satellites":[
 {"name":"Surveillance-400","count":16,"first":"2026-12-04T01:29:23Z","last":"2026-12-04T07:55:01Z","best_rssi":-112.0,"best_snr":-1.8,"min_snr":-11.0,"freq":399.399,"mode":"LoRa"}
 ,{"name":"Norby-2","count":3,"first":"2026-12-03T19:27:30Z","last":"2026-12-07T18:21:37Z","best_rssi":-112.8,"best_snr":-2.8,"min_snr":-15.0,"freq":436.498,"mode":"LoRa"}
-,{"name":"Surveillance-435","count":4,"first":"2026-12-07T08:16:06Z","last":"2026-12-07T08:16:10Z","best_rssi":-127.3,"best_snr":-12.3,"min_snr":-13.8,"freq":438.098,"mode":"LoRa"}
+,{"name":"Surveillance-435","count":4,"first":"2026-12-07T08:16:06Z","last":"2026-12-07T08:16:10Z","best_rssi":-127.3,"best_snr":-12.3,"min_snr":-13.8,"freq":435.247,"mode":"LoRa"}
 ,{"name":"CSTP-2.11","count":18,"first":"2026-12-03T07:43:58Z","last":"2026-12-07T21:04:55Z","best_rssi":-113.0,"best_snr":1.0,"min_snr":-12.3,"freq":437.982,"mode":"LoRa"}
 ,{"name":"SM-3.1","count":14,"first":"2026-12-02T21:18:14Z","last":"2026-12-06T19:50:47Z","best_rssi":-113.0,"best_snr":1.5,"min_snr":-11.8,"freq":435.138,"mode":"LoRa"}
 ,{"name":"Surv_CSTP_261114_A","count":7,"first":"2026-12-02T19:50:03Z","last":"2026-12-03T08:12:05Z","best_rssi":-121.8,"best_snr":-2.8,"min_snr":-10.8,"freq":436.903,"mode":"LoRa"}
 ,{"name":"Surve-260427-K4KDR","count":12,"first":"2026-12-03T17:59:47Z","last":"2026-12-07T07:09:30Z","best_rssi":-118.8,"best_snr":-3.8,"min_snr":-12.3,"freq":431.048,"mode":"LoRa"}
-,{"name":"Tianqi","count":1452,"first":"2026-12-02T19:56:56Z","last":"2026-12-07T23:46:23Z","best_rssi":-109.3,"best_snr":6.0,"min_snr":-17.3,"freq":400.263,"mode":"LoRa"}
+,{"name":"Tianqi","count":1455,"first":"2026-12-02T19:56:56Z","last":"2026-12-08T00:40:38Z","best_rssi":-109.3,"best_snr":6.0,"min_snr":-17.3,"freq":400.448,"mode":"LoRa"}
 ,{"name":"unknown","count":7,"first":"2026-12-02T19:58:56Z","last":"2026-12-07T09:19:14Z","best_rssi":-120.8,"best_snr":-1.8,"min_snr":-10.0,"freq":435.048,"mode":"LoRa"}
 ,{"name":"CSTP-1.1","count":27,"first":"2026-12-02T20:00:58Z","last":"2026-12-05T19:10:27Z","best_rssi":-122.0,"best_snr":-4.0,"min_snr":-13.0,"freq":436.072,"mode":"LoRa"}
 ,{"name":"Polytech_Universe-3","count":11,"first":"2026-12-04T08:43:03Z","last":"2026-12-07T09:22:02Z","best_rssi":-123.8,"best_snr":-4.8,"min_snr":-13.0,"freq":436.548,"mode":"LoRa"}
@@ -50,7 +50,7 @@
 ,{"name":"Orbital Temple","sessions":36,"last":"2026-12-07T19:49:48Z","freq":468.498,"mode":"LoRa"}
 ,{"name":"Surveillance-400","sessions":491,"last":"2026-12-08T00:25:48Z","freq":399.399,"mode":"LoRa"}
 ,{"name":"Norby-2","sessions":34,"last":"2026-12-07T18:25:39Z","freq":436.498,"mode":"LoRa"}
-,{"name":"Surveillance-435","sessions":503,"last":"2026-12-08T00:28:48Z","freq":438.098,"mode":"LoRa"}
+,{"name":"Surveillance-435","sessions":504,"last":"2026-12-08T00:40:48Z","freq":435.247,"mode":"LoRa"}
 ,{"name":"Surve-260423-K4KDR","sessions":51,"last":"2026-12-07T20:42:48Z","freq":430.748,"mode":"LoRa"}
 ,{"name":"CSTP-2.11","sessions":33,"last":"2026-12-07T21:09:48Z","freq":437.982,"mode":"LoRa"}
 ,{"name":"SM-3.1_2TX","sessions":26,"last":"2026-12-07T22:39:48Z","freq":436.073,"mode":"LoRa"}
@@ -59,7 +59,7 @@
 ,{"name":"Surveillance-433","sessions":352,"last":"2026-12-08T00:19:48Z","freq":430.702,"mode":"LoRa"}
 ,{"name":"Surve-260427-K4KDR","sessions":46,"last":"2026-12-07T19:24:39Z","freq":431.048,"mode":"LoRa"}
 ,{"name":"Vladivostok-2","sessions":28,"last":"2026-12-07T22:48:48Z","freq":436.172,"mode":"LoRa"}
-,{"name":"Tianqi","sessions":1685,"last":"2026-12-08T00:29:48Z","freq":400.263,"mode":"LoRa"}
+,{"name":"Tianqi","sessions":1688,"last":"2026-12-08T00:39:48Z","freq":400.448,"mode":"LoRa"}
 ,{"name":"unknown","sessions":37,"last":"2026-12-07T21:38:48Z","freq":435.048,"mode":"LoRa"}
 ,{"name":"CSTP-1.1","sessions":36,"last":"2026-12-07T21:39:48Z","freq":436.072,"mode":"LoRa"}
 ,{"name":"Polytech_Universe-3","sessions":38,"last":"2026-12-07T20:03:48Z","freq":436.548,"mode":"LoRa"}
@@ -69,7 +69,7 @@
 ,{"name":"Grifon-1","sessions":37,"last":"2026-12-07T21:35:48Z","freq":401.313,"mode":"LoRa"}
 ,{"name":"FossaSat-2E26","sessions":37,"last":"2026-12-08T00:20:48Z","freq":401.698,"mode":"LoRa"}
 ,{"name":"MorSat-1","sessions":43,"last":"2026-12-07T20:10:48Z","freq":434.998,"mode":"LoRa"}
-,{"name":"Surv-ET-001","sessions":186,"last":"2026-12-08T00:32:48Z","freq":465.498,"mode":"LoRa"}
+,{"name":"Surv-ET-001","sessions":188,"last":"2026-12-08T00:36:48Z","freq":465.498,"mode":"LoRa"}
 ,{"name":"Grifon-3","sessions":47,"last":"2026-12-07T22:07:48Z","freq":401.439,"mode":"LoRa"}
 ,{"name":"Polytech_Universe-4","sessions":24,"last":"2026-12-07T22:58:48Z","freq":437.783,"mode":"LoRa"}
 ,{"name":"CSTP-2.1","sessions":25,"last":"2026-12-07T19:51:48Z","freq":437.483,"mode":"LoRa"}
@@ -109,7 +109,10 @@
 ,{"name":"PROVES_Maia","sessions":32,"last":"2026-12-07T14:35:00Z","freq":437.398,"mode":"LoRa"}
 ,{"name":"Waiting","sessions":1,"last":"2026-12-06T09:56:04Z","freq":null,"mode":"LoRa"}]
 ,"recent":[
-{"t":"2026-12-07T23:46:23Z","sat":"Tianqi","rssi":-119.0,"snr":-12.0,"len":100}
+{"t":"2026-12-08T00:40:38Z","sat":"Tianqi","rssi":-117.0,"snr":-10.0,"len":100}
+,{"t":"2026-12-08T00:40:23Z","sat":"Tianqi","rssi":-114.5,"snr":-7.5,"len":100}
+,{"t":"2026-12-08T00:40:08Z","sat":"Tianqi","rssi":-115.8,"snr":-8.8,"len":100}
+,{"t":"2026-12-07T23:46:23Z","sat":"Tianqi","rssi":-119.0,"snr":-12.0,"len":100}
 ,{"t":"2026-12-07T23:46:08Z","sat":"Tianqi","rssi":-115.0,"snr":-8.0,"len":100}
 ,{"t":"2026-12-07T23:45:53Z","sat":"Tianqi","rssi":-113.8,"snr":-7.8,"len":100}
 ,{"t":"2026-12-07T23:45:38Z","sat":"Tianqi","rssi":-116.5,"snr":-9.5,"len":100}
@@ -155,8 +158,5 @@
 ,{"t":"2026-12-07T20:56:56Z","sat":"Tianqi","rssi":-118.5,"snr":-8.5,"len":100}
 ,{"t":"2026-12-07T20:55:51Z","sat":"Tianqi","rssi":-118.8,"snr":-11.8,"len":100}
 ,{"t":"2026-12-07T20:54:41Z","sat":"Tianqi","rssi":-122.5,"snr":-11.5,"len":100}
-,{"t":"2026-12-07T20:54:11Z","sat":"Tianqi","rssi":-115.5,"snr":-4.5,"len":100}
-,{"t":"2026-12-07T20:48:17Z","sat":"FossaSat-2E19","rssi":-135.8,"snr":-19.8,"len":16}
-,{"t":"2026-12-07T20:32:06Z","sat":"Tianqi","rssi":-119.0,"snr":-12.0,"len":100}
-,{"t":"2026-12-07T20:31:51Z","sat":"Tianqi","rssi":-118.0,"snr":-11.0,"len":100}]
-,"daily":{"2026-12-02":83,"2026-12-03":528,"2026-12-04":382,"2026-12-05":384,"2026-12-06":257,"2026-12-07":303,"2026-12-08":10}}
+,{"t":"2026-12-07T20:54:11Z","sat":"Tianqi","rssi":-115.5,"snr":-4.5,"len":100}]
+,"daily":{"2026-12-02":83,"2026-12-03":528,"2026-12-04":382,"2026-12-05":384,"2026-12-06":257,"2026-12-07":303,"2026-12-08":13}}
