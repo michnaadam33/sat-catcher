@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-13T21:48:12Z",
+ "updated": "2026-12-13T23:48:22Z",
  "tle_fetched": "2026-12-13T21:48:12Z",
  "station": {
   "lat": 50.02,
@@ -624,54 +624,6 @@
   "2026-12-13T19:13:36Z|Tianqi": {
    "sat": null
   },
-  "2026-12-13T19:13:21Z|Tianqi": {
-   "sat": null
-  },
-  "2026-12-13T19:13:06Z|Tianqi": {
-   "sat": null
-  },
-  "2026-12-13T19:11:21Z|Tianqi": {
-   "sat": null
-  },
-  "2026-12-13T19:11:11Z|Tianqi": {
-   "sat": null
-  },
-  "2026-12-13T19:10:56Z|Tianqi": {
-   "sat": null
-  },
-  "2026-12-13T19:10:41Z|Tianqi": {
-   "sat": null
-  },
-  "2026-12-13T19:10:26Z|Tianqi": {
-   "sat": null
-  },
-  "2026-12-13T19:09:41Z|Tianqi": {
-   "sat": null
-  },
-  "2026-12-13T18:52:28Z|Tianqi": {
-   "sat": null
-  },
-  "2026-12-13T18:48:11Z|Tianqi": {
-   "sat": null
-  },
-  "2026-12-13T18:47:56Z|Tianqi": {
-   "sat": null
-  },
-  "2026-12-13T18:47:41Z|Tianqi": {
-   "sat": null
-  },
-  "2026-12-13T18:47:26Z|Tianqi": {
-   "sat": null
-  },
-  "2026-12-13T18:47:11Z|Tianqi": {
-   "sat": null
-  },
-  "2026-12-13T18:46:56Z|Tianqi": {
-   "sat": null
-  },
-  "2026-12-13T18:46:41Z|Tianqi": {
-   "sat": null
-  },
   "2026-12-13T21:25:26Z|Tianqi": {
    "km": 1966.5,
    "el": 19.4,
@@ -781,6 +733,90 @@
    "el": 23.5,
    "sat": "Tianqi-20",
    "est": true
+  },
+  "2026-12-13T23:31:25Z|Tianqi": {
+   "km": 2170.9,
+   "el": 16.3,
+   "sat": "Tianqi-30",
+   "est": true
+  },
+  "2026-12-13T23:20:08Z|Tianqi": {
+   "km": 1652.7,
+   "el": 26.7,
+   "sat": "Tianqi-38",
+   "est": true
+  },
+  "2026-12-13T23:19:53Z|Tianqi": {
+   "km": 1578.5,
+   "el": 28.9,
+   "sat": "Tianqi-38",
+   "est": true
+  },
+  "2026-12-13T23:19:38Z|Tianqi": {
+   "km": 1507.1,
+   "el": 31.1,
+   "sat": "Tianqi-38",
+   "est": true
+  },
+  "2026-12-13T23:19:23Z|Tianqi": {
+   "km": 1438.9,
+   "el": 33.5,
+   "sat": "Tianqi-38",
+   "est": true
+  },
+  "2026-12-13T22:36:25Z|Tianqi": {
+   "km": 2738.3,
+   "el": 8.1,
+   "sat": "Tianqi-32",
+   "est": true
+  },
+  "2026-12-13T22:30:13Z|Tianqi": {
+   "km": 2253.9,
+   "el": 14.4,
+   "sat": "Tianqi-40",
+   "est": true
+  },
+  "2026-12-13T22:29:58Z|Tianqi": {
+   "km": 2169.1,
+   "el": 15.8,
+   "sat": "Tianqi-40",
+   "est": true
+  },
+  "2026-12-13T22:29:43Z|Tianqi": {
+   "km": 2085.4,
+   "el": 17.2,
+   "sat": "Tianqi-40",
+   "est": true
+  },
+  "2026-12-13T22:29:28Z|Tianqi": {
+   "km": 2002.9,
+   "el": 18.7,
+   "sat": "Tianqi-40",
+   "est": true
+  },
+  "2026-12-13T22:01:49Z|FossaSat-2E19": {
+   "km": 1675.2,
+   "el": 10.5
+  },
+  "2026-12-13T22:01:12Z|FossaSat-2E19": {
+   "km": 1558.5,
+   "el": 12.4
+  },
+  "2026-12-13T22:00:35Z|FossaSat-2E19": {
+   "km": 1481.4,
+   "el": 13.7
+  },
+  "2026-12-13T21:59:50Z|FossaSat-2E26": {
+   "km": 972.3,
+   "el": 35.1
+  },
+  "2026-12-13T21:59:49Z|FossaSat-2E26": {
+   "km": 977.9,
+   "el": 34.8
+  },
+  "2026-12-13T21:58:27Z|FossaSat-2E19": {
+   "km": 1578.9,
+   "el": 11.9
   }
  },
  "groups": {
@@ -898,9 +934,9 @@
    "min_snr": -16.0
   },
   "Tianqi-30": {
-   "count": 174,
+   "count": 175,
    "first": "2026-12-03T06:13:00Z",
-   "last": "2026-12-13T03:07:00Z",
+   "last": "2026-12-13T23:31:25Z",
    "best_rssi": -111.3,
    "best_snr": 5.0,
    "min_snr": -16.3
@@ -914,9 +950,9 @@
    "min_snr": -16.5
   },
   "Tianqi-32": {
-   "count": 124,
+   "count": 125,
    "first": "2026-12-03T07:15:15Z",
-   "last": "2026-12-13T04:01:30Z",
+   "last": "2026-12-13T22:36:25Z",
    "best_rssi": -111.0,
    "best_snr": 3.5,
    "min_snr": -16.3
@@ -930,19 +966,19 @@
    "min_snr": -10.3
   },
   "Tianqi-38": {
-   "count": 1,
+   "count": 5,
    "first": "2026-12-13T21:25:26Z",
-   "last": "2026-12-13T21:25:26Z",
-   "best_rssi": -126.3,
-   "best_snr": -15.3,
+   "last": "2026-12-13T23:20:08Z",
+   "best_rssi": -114.3,
+   "best_snr": -8.3,
    "min_snr": -15.3
   },
   "Tianqi-40": {
-   "count": 2,
+   "count": 6,
    "first": "2026-12-13T20:38:58Z",
-   "last": "2026-12-13T20:39:13Z",
-   "best_rssi": -124.3,
-   "best_snr": -13.3,
+   "last": "2026-12-13T22:30:13Z",
+   "best_rssi": -112.8,
+   "best_snr": -2.8,
    "min_snr": -15.0
   }
  }
