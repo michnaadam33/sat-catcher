@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-13T08:16:05Z",
+ "updated": "2026-12-13T09:38:08Z",
  "tle_fetched": "2026-12-13T00:16:05Z",
  "station": {
   "lat": 50.02,
@@ -552,24 +552,6 @@
    "km": 1758.6,
    "el": 21.0,
    "sat": "Tianqi-23",
-   "est": true
-  },
-  "2026-12-13T03:44:05Z|Tianqi": {
-   "km": 1668.1,
-   "el": 23.1,
-   "sat": "Tianqi-23",
-   "est": true
-  },
-  "2026-12-13T03:41:20Z|Tianqi": {
-   "km": 1586.9,
-   "el": 25.2,
-   "sat": "Tianqi-23",
-   "est": true
-  },
-  "2026-12-13T03:32:45Z|Tianqi": {
-   "km": 1639.4,
-   "el": 27.7,
-   "sat": "Tianqi-31",
    "est": true
   },
   "2026-12-13T05:56:34Z|FossaSat-2E27": {
