@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-14T03:48:21Z",
+ "updated": "2026-12-14T05:48:10Z",
  "tle_fetched": "2026-12-13T21:48:12Z",
  "station": {
   "lat": 50.02,
@@ -688,58 +688,6 @@
    "km": 1950.9,
    "el": 9.6
   },
-  "2026-12-14T00:36:23Z|FossaSat-2E25": {
-   "km": 1896.5,
-   "el": 10.4
-  },
-  "2026-12-14T00:24:25Z|Tianqi": {
-   "km": 1902.1,
-   "el": 21.3,
-   "sat": "Tianqi-32",
-   "est": true
-  },
-  "2026-12-14T00:24:10Z|Tianqi": {
-   "km": 1850.0,
-   "el": 22.5,
-   "sat": "Tianqi-32",
-   "est": true
-  },
-  "2026-12-14T00:15:13Z|Tianqi": {
-   "km": 1404.6,
-   "el": 34.8,
-   "sat": "Tianqi-40",
-   "est": true
-  },
-  "2026-12-14T00:00:15Z|Tianqi": {
-   "km": 2394.0,
-   "el": 12.7,
-   "sat": "Tianqi-31",
-   "est": true
-  },
-  "2026-12-14T00:00:00Z|Tianqi": {
-   "km": 2330.3,
-   "el": 13.7,
-   "sat": "Tianqi-31",
-   "est": true
-  },
-  "2026-12-13T23:59:45Z|Tianqi": {
-   "km": 2268.9,
-   "el": 14.6,
-   "sat": "Tianqi-31",
-   "est": true
-  },
-  "2026-12-13T23:59:30Z|Tianqi": {
-   "km": 2210.2,
-   "el": 15.6,
-   "sat": "Tianqi-31",
-   "est": true
-  },
-  "2026-12-13T23:50:28Z|Tianqi": {
-   "km": 2318.1,
-   "el": 13.3,
-   "sat": "Tianqi-37",
-   "est": true
-  },
   "2026-12-14T03:20:45Z|Tianqi": {
    "km": 1938.6,
    "el": 17.4,
@@ -863,6 +811,60 @@
    "el": 18.3,
    "sat": "Tianqi-31",
    "est": true
+  },
+  "2026-12-14T05:06:00Z|Tianqi": {
+   "km": 1446.7,
+   "el": 29.3,
+   "sat": "Tianqi-23",
+   "est": true
+  },
+  "2026-12-14T05:05:00Z|Tianqi": {
+   "km": 1156.2,
+   "el": 41.6,
+   "sat": "Tianqi-23",
+   "est": true
+  },
+  "2026-12-14T05:04:45Z|Tianqi": {
+   "km": 1094.5,
+   "el": 45.3,
+   "sat": "Tianqi-23",
+   "est": true
+  },
+  "2026-12-14T04:03:45Z|Tianqi": {
+   "km": 2749.1,
+   "el": 7.9,
+   "sat": "Tianqi-32",
+   "est": true
+  },
+  "2026-12-14T04:03:30Z|Tianqi": {
+   "km": 2661.0,
+   "el": 8.9,
+   "sat": "Tianqi-32",
+   "est": true
+  },
+  "2026-12-14T04:02:15Z|Tianqi": {
+   "km": 2230.6,
+   "el": 15.0,
+   "sat": "Tianqi-32",
+   "est": true
+  },
+  "2026-12-14T04:02:00Z|Tianqi": {
+   "km": 2147.3,
+   "el": 16.4,
+   "sat": "Tianqi-32",
+   "est": true
+  },
+  "2026-12-14T04:01:45Z|Tianqi": {
+   "km": 2065.1,
+   "el": 17.9,
+   "sat": "Tianqi-32",
+   "est": true
+  },
+  "2026-12-14T04:01:30Z|Tianqi": {
+   "km": 1984.3,
+   "el": 19.5,
+   "sat": "Tianqi-32",
+   "est": true
   }
  },
  "groups": {
@@ -924,9 +926,9 @@
    "min_snr": -14.5
   },
   "Tianqi-23": {
-   "count": 164,
+   "count": 167,
    "first": "2026-12-03T07:44:10Z",
-   "last": "2026-12-14T03:20:45Z",
+   "last": "2026-12-14T05:06:00Z",
    "best_rssi": -109.3,
    "best_snr": 2.0,
    "min_snr": -17.3
@@ -996,9 +998,9 @@
    "min_snr": -16.5
   },
   "Tianqi-32": {
-   "count": 130,
+   "count": 136,
    "first": "2026-12-03T07:15:15Z",
-   "last": "2026-12-14T02:12:10Z",
+   "last": "2026-12-14T04:03:45Z",
    "best_rssi": -111.0,
    "best_snr": 3.5,
    "min_snr": -16.3
