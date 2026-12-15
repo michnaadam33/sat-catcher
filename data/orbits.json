@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T05:24:09Z",
+ "updated": "2026-12-15T07:24:05Z",
  "tle_fetched": "2026-12-14T19:24:05Z",
  "station": {
   "lat": 50.02,
@@ -584,42 +584,6 @@
   "est": true
  },
  "distances": {
-  "2026-12-14T23:20:08Z|Tianqi": {
-   "km": 1498.1,
-   "el": 31.4,
-   "sat": "Tianqi-38",
-   "est": true
-  },
-  "2026-12-14T22:40:00Z|Tianqi": {
-   "km": 2611.4,
-   "el": 9.3,
-   "sat": "Tianqi-16",
-   "est": true
-  },
-  "2026-12-14T22:39:45Z|Tianqi": {
-   "km": 2666.8,
-   "el": 8.7,
-   "sat": "Tianqi-16",
-   "est": true
-  },
-  "2026-12-14T22:31:28Z|Tianqi": {
-   "km": 2503.4,
-   "el": 10.7,
-   "sat": "Tianqi-40",
-   "est": true
-  },
-  "2026-12-14T22:31:13Z|Tianqi": {
-   "km": 2415.6,
-   "el": 11.9,
-   "sat": "Tianqi-40",
-   "est": true
-  },
-  "2026-12-14T22:30:58Z|Tianqi": {
-   "km": 2328.4,
-   "el": 13.2,
-   "sat": "Tianqi-40",
-   "est": true
-  },
   "2026-12-15T01:20:30Z|Tianqi": {
    "km": 1359.0,
    "el": 37.8,
@@ -819,6 +783,34 @@
    "el": 28.2,
    "sat": "Tianqi-24",
    "est": true
+  },
+  "2026-12-15T06:48:49Z|CSTP-2.11": {
+   "km": 1132.4,
+   "el": 14.9
+  },
+  "2026-12-15T06:29:20Z|Tianqi": {
+   "km": 1823.9,
+   "el": 19.6,
+   "sat": "Tianqi-24",
+   "est": true
+  },
+  "2026-12-15T06:29:05Z|Tianqi": {
+   "km": 1913.5,
+   "el": 17.9,
+   "sat": "Tianqi-24",
+   "est": true
+  },
+  "2026-12-15T06:28:50Z|Tianqi": {
+   "km": 1928.2,
+   "el": 17.4,
+   "sat": "Tianqi-23",
+   "est": true
+  },
+  "2026-12-15T06:10:52Z|Tianqi": {
+   "km": 2491.4,
+   "el": 11.3,
+   "sat": "Tianqi-29",
+   "est": true
   }
  },
  "groups": {
@@ -904,17 +896,17 @@
    "min_snr": -14.5
   },
   "Tianqi-23": {
-   "count": 172,
+   "count": 173,
    "first": "2026-12-03T07:44:10Z",
-   "last": "2026-12-15T02:54:45Z",
+   "last": "2026-12-15T06:28:50Z",
    "best_rssi": -109.3,
    "best_snr": 2.0,
    "min_snr": -17.3
   },
   "Tianqi-24": {
-   "count": 24,
+   "count": 26,
    "first": "2026-12-03T06:12:00Z",
-   "last": "2026-12-15T04:50:30Z",
+   "last": "2026-12-15T06:29:20Z",
    "best_rssi": -113.3,
    "best_snr": -3.3,
    "min_snr": -16.3
@@ -952,9 +944,9 @@
    "min_snr": -17.8
   },
   "Tianqi-29": {
-   "count": 70,
+   "count": 71,
    "first": "2026-12-03T07:41:15Z",
-   "last": "2026-12-15T00:55:10Z",
+   "last": "2026-12-15T06:10:52Z",
    "best_rssi": -112.0,
    "best_snr": 0.5,
    "min_snr": -16.0
