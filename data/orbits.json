@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T17:24:04Z",
+ "updated": "2026-12-15T19:24:03Z",
  "tle_fetched": "2026-12-15T17:24:04Z",
  "station": {
   "lat": 50.02,
@@ -584,156 +584,6 @@
   "est": true
  },
  "distances": {
-  "2026-12-15T15:12:26Z|Tianqi": {
-   "km": 1106.4,
-   "el": 51.3,
-   "sat": "Tianqi-36",
-   "est": true
-  },
-  "2026-12-15T15:12:11Z|Tianqi": {
-   "km": 1091.0,
-   "el": 52.5,
-   "sat": "Tianqi-36",
-   "est": true
-  },
-  "2026-12-15T15:11:56Z|Tianqi": {
-   "km": 1084.5,
-   "el": 53.1,
-   "sat": "Tianqi-36",
-   "est": true
-  },
-  "2026-12-15T15:11:41Z|Tianqi": {
-   "km": 1087.1,
-   "el": 52.9,
-   "sat": "Tianqi-36",
-   "est": true
-  },
-  "2026-12-15T15:11:11Z|Tianqi": {
-   "km": 1118.8,
-   "el": 50.4,
-   "sat": "Tianqi-36",
-   "est": true
-  },
-  "2026-12-15T15:10:56Z|Tianqi": {
-   "km": 1147.2,
-   "el": 48.3,
-   "sat": "Tianqi-36",
-   "est": true
-  },
-  "2026-12-15T14:46:30Z|Tianqi": {
-   "km": 1933.3,
-   "el": 20.2,
-   "sat": "Tianqi-33",
-   "est": true
-  },
-  "2026-12-15T14:46:10Z|Tianqi": {
-   "km": 1825.3,
-   "el": 22.5,
-   "sat": "Tianqi-33",
-   "est": true
-  },
-  "2026-12-15T14:45:50Z|Tianqi": {
-   "km": 1720.5,
-   "el": 25.0,
-   "sat": "Tianqi-33",
-   "est": true
-  },
-  "2026-12-15T14:41:41Z|Tianqi": {
-   "km": 1108.1,
-   "el": 51.3,
-   "sat": "Tianqi-33",
-   "est": true
-  },
-  "2026-12-15T14:41:26Z|Tianqi": {
-   "km": 1138.4,
-   "el": 49.0,
-   "sat": "Tianqi-33",
-   "est": true
-  },
-  "2026-12-15T14:21:05Z|Tianqi": {
-   "km": 2231.7,
-   "el": 14.8,
-   "sat": "Tianqi-34",
-   "est": true
-  },
-  "2026-12-15T14:20:30Z|Tianqi": {
-   "km": 2034.4,
-   "el": 18.3,
-   "sat": "Tianqi-34",
-   "est": true
-  },
-  "2026-12-15T14:20:10Z|Tianqi": {
-   "km": 1924.5,
-   "el": 20.4,
-   "sat": "Tianqi-34",
-   "est": true
-  },
-  "2026-12-15T14:19:50Z|Tianqi": {
-   "km": 1817.4,
-   "el": 22.8,
-   "sat": "Tianqi-34",
-   "est": true
-  },
-  "2026-12-15T14:19:30Z|Tianqi": {
-   "km": 1713.5,
-   "el": 25.3,
-   "sat": "Tianqi-34",
-   "est": true
-  },
-  "2026-12-15T14:19:10Z|Tianqi": {
-   "km": 1613.6,
-   "el": 28.0,
-   "sat": "Tianqi-34",
-   "est": true
-  },
-  "2026-12-15T14:18:50Z|Tianqi": {
-   "km": 1518.4,
-   "el": 31.0,
-   "sat": "Tianqi-34",
-   "est": true
-  },
-  "2026-12-15T14:18:30Z|Tianqi": {
-   "km": 1428.9,
-   "el": 34.2,
-   "sat": "Tianqi-34",
-   "est": true
-  },
-  "2026-12-15T14:18:10Z|Tianqi": {
-   "km": 1346.3,
-   "el": 37.5,
-   "sat": "Tianqi-34",
-   "est": true
-  },
-  "2026-12-15T14:17:50Z|Tianqi": {
-   "km": 1272.0,
-   "el": 41.1,
-   "sat": "Tianqi-34",
-   "est": true
-  },
-  "2026-12-15T13:56:30Z|Tianqi": {
-   "km": 2156.1,
-   "el": 16.0,
-   "sat": "Tianqi-35",
-   "est": true
-  },
-  "2026-12-15T13:56:10Z|Tianqi": {
-   "km": 2044.8,
-   "el": 17.9,
-   "sat": "Tianqi-35",
-   "est": true
-  },
-  "2026-12-15T13:55:50Z|Tianqi": {
-   "km": 1935.8,
-   "el": 20.1,
-   "sat": "Tianqi-35",
-   "est": true
-  },
-  "2026-12-15T13:54:30Z|Tianqi": {
-   "km": 1534.4,
-   "el": 30.3,
-   "sat": "Tianqi-35",
-   "est": true
-  },
   "2026-12-15T17:23:26Z|Tianqi": {
    "km": 1400.1,
    "el": 35.3,
@@ -824,64 +674,112 @@
    "sat": "Tianqi-33",
    "est": true
   },
-  "2026-12-15T15:44:30Z|Tianqi": {
-   "km": 2228.7,
-   "el": 14.7,
-   "sat": "Tianqi-35",
+  "2026-12-15T18:53:23Z|Tianqi": {
+   "km": 2328.5,
+   "el": 13.3,
+   "sat": "Tianqi-40",
    "est": true
   },
-  "2026-12-15T15:44:10Z|Tianqi": {
-   "km": 2116.7,
+  "2026-12-15T18:19:51Z|Tianqi": {
+   "km": 2293.8,
+   "el": 13.8,
+   "sat": "Tianqi-20",
+   "est": true
+  },
+  "2026-12-15T18:19:36Z|Tianqi": {
+   "km": 2207.8,
+   "el": 15.2,
+   "sat": "Tianqi-20",
+   "est": true
+  },
+  "2026-12-15T18:19:21Z|Tianqi": {
+   "km": 2122.8,
    "el": 16.6,
+   "sat": "Tianqi-20",
+   "est": true
+  },
+  "2026-12-15T18:16:51Z|Tianqi": {
+   "km": 1369.2,
+   "el": 36.5,
+   "sat": "Tianqi-20",
+   "est": true
+  },
+  "2026-12-15T18:16:21Z|Tianqi": {
+   "km": 1257.2,
+   "el": 41.8,
+   "sat": "Tianqi-20",
+   "est": true
+  },
+  "2026-12-15T17:53:10Z|Tianqi": {
+   "km": 2002.3,
+   "el": 18.8,
+   "sat": "Tianqi-34",
+   "est": true
+  },
+  "2026-12-15T17:50:41Z|Tianqi": {
+   "km": 1877.1,
+   "el": 21.4,
+   "sat": "Tianqi-34",
+   "est": true
+  },
+  "2026-12-15T17:50:26Z|Tianqi": {
+   "km": 1892.2,
+   "el": 21.0,
+   "sat": "Tianqi-34",
+   "est": true
+  },
+  "2026-12-15T17:50:11Z|Tianqi": {
+   "km": 1912.4,
+   "el": 20.6,
+   "sat": "Tianqi-34",
+   "est": true
+  },
+  "2026-12-15T17:49:56Z|Tianqi": {
+   "km": 1937.3,
+   "el": 20.1,
+   "sat": "Tianqi-34",
+   "est": true
+  },
+  "2026-12-15T17:48:21Z|Tianqi": {
+   "km": 1480.4,
+   "el": 32.3,
+   "sat": "Tianqi-17",
+   "est": true
+  },
+  "2026-12-15T17:48:06Z|Tianqi": {
+   "km": 1417.5,
+   "el": 34.6,
+   "sat": "Tianqi-17",
+   "est": true
+  },
+  "2026-12-15T17:25:51Z|Tianqi": {
+   "km": 1725.0,
+   "el": 24.8,
    "sat": "Tianqi-35",
    "est": true
   },
-  "2026-12-15T15:43:50Z|Tianqi": {
-   "km": 2006.8,
-   "el": 18.6,
+  "2026-12-15T17:25:36Z|Tianqi": {
+   "km": 1756.5,
+   "el": 24.0,
    "sat": "Tianqi-35",
    "est": true
   },
-  "2026-12-15T15:43:30Z|Tianqi": {
-   "km": 1899.5,
-   "el": 20.7,
-   "sat": "Tianqi-35",
-   "est": true
-  },
-  "2026-12-15T15:43:10Z|Tianqi": {
-   "km": 1795.3,
+  "2026-12-15T17:25:21Z|Tianqi": {
+   "km": 1792.9,
    "el": 23.1,
    "sat": "Tianqi-35",
    "est": true
   },
-  "2026-12-15T15:42:10Z|Tianqi": {
-   "km": 1508.0,
-   "el": 31.0,
-   "sat": "Tianqi-35",
+  "2026-12-15T17:25:06Z|Tianqi": {
+   "km": 1838.9,
+   "el": 22.3,
+   "sat": "Tianqi-16",
    "est": true
   },
-  "2026-12-15T15:38:26Z|Tianqi": {
-   "km": 1222.0,
-   "el": 43.5,
-   "sat": "Tianqi-35",
-   "est": true
-  },
-  "2026-12-15T15:38:11Z|Tianqi": {
-   "km": 1263.9,
-   "el": 41.2,
-   "sat": "Tianqi-35",
-   "est": true
-  },
-  "2026-12-15T15:37:56Z|Tianqi": {
-   "km": 1312.0,
-   "el": 38.8,
-   "sat": "Tianqi-35",
-   "est": true
-  },
-  "2026-12-15T15:36:06Z|Tianqi": {
-   "km": 1795.6,
-   "el": 23.1,
-   "sat": "Tianqi-35",
+  "2026-12-15T17:23:41Z|Tianqi": {
+   "km": 1455.5,
+   "el": 33.2,
+   "sat": "Tianqi-16",
    "est": true
   }
  },
@@ -920,18 +818,18 @@
  },
  "inferred": {
   "Tianqi-16": {
-   "count": 16,
+   "count": 18,
    "first": "2026-12-14T15:32:11Z",
-   "last": "2026-12-15T17:23:26Z",
+   "last": "2026-12-15T17:25:06Z",
    "best_rssi": -113.3,
-   "best_snr": -3.3,
+   "best_snr": 1.0,
    "min_snr": -15.0
   },
   "Tianqi-17": {
-   "count": 9,
+   "count": 11,
    "first": "2026-12-14T15:56:56Z",
-   "last": "2026-12-14T17:48:56Z",
-   "best_rssi": -117.8,
+   "last": "2026-12-15T17:48:21Z",
+   "best_rssi": -113.0,
    "best_snr": -6.8,
    "min_snr": -15.8
   },
@@ -944,9 +842,9 @@
    "min_snr": -14.0
   },
   "Tianqi-20": {
-   "count": 15,
+   "count": 20,
    "first": "2026-12-13T20:05:06Z",
-   "last": "2026-12-14T20:06:26Z",
+   "last": "2026-12-15T18:19:51Z",
    "best_rssi": -114.8,
    "best_snr": -5.8,
    "min_snr": -13.8
@@ -1056,17 +954,17 @@
    "min_snr": -15.5
   },
   "Tianqi-34": {
-   "count": 39,
+   "count": 44,
    "first": "2026-12-14T14:12:11Z",
-   "last": "2026-12-15T14:21:05Z",
+   "last": "2026-12-15T17:53:10Z",
    "best_rssi": -113.3,
    "best_snr": -3.3,
    "min_snr": -16.3
   },
   "Tianqi-35": {
-   "count": 34,
+   "count": 37,
    "first": "2026-12-14T13:53:10Z",
-   "last": "2026-12-15T15:44:30Z",
+   "last": "2026-12-15T17:25:51Z",
    "best_rssi": -114.3,
    "best_snr": -3.5,
    "min_snr": -16.3
@@ -1096,9 +994,9 @@
    "min_snr": -15.5
   },
   "Tianqi-40": {
-   "count": 17,
+   "count": 18,
    "first": "2026-12-13T20:38:58Z",
-   "last": "2026-12-14T22:31:28Z",
+   "last": "2026-12-15T18:53:23Z",
    "best_rssi": -112.8,
    "best_snr": -2.8,
    "min_snr": -16.3
