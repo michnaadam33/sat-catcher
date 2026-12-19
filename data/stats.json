@@ -1,4 +1,4 @@
-{"station":{"name":"KRK_RUCZAJ_433","updated":"2026-12-19T10:03:00Z","listening":{"sat":"Tianqi","mode":"LoRa","freq":400.450,"since":"2026-12-19T09:58:52Z"},"noise_floor":-141.0},"totals":{"packets":5377,"satellites":54,"listened":63,"unknown_packets":4,"since":"2026-12-02T19:42:32Z"}
+{"station":{"name":"KRK_RUCZAJ_433","updated":"2026-12-19T12:07:21Z","listening":{"sat":"Waiting","mode":"LoRa","freq":null,"since":"2026-12-18T23:00:01Z"},"noise_floor":-132.0},"totals":{"packets":5377,"satellites":54,"listened":63,"unknown_packets":4,"since":"2026-12-02T19:42:32Z"}
 ,"satellites":[
 {"name":"Surve-260425-K4KDR","count":9,"first":"2026-12-12T18:05:48Z","last":"2026-12-16T17:56:54Z","best_rssi":-121.5,"best_snr":-8.5,"min_snr":-11.3,"freq":430.630,"mode":"LoRa"}
 ,{"name":"Surveillance-400","count":35,"first":"2026-12-04T01:29:23Z","last":"2026-12-19T09:35:51Z","best_rssi":-112.0,"best_snr":-1.8,"min_snr":-11.0,"freq":400.874,"mode":"LoRa"}
