@@ -27,7 +27,7 @@ BearSSL::X509List* trustAnchors() {
 
 bool openTls(BearSSL::WiFiClientSecure& c) {
   c.setTrustAnchors(trustAnchors());
-  c.setTimeout(cfg::HTTP_TIMEOUT_MS);
+  c.setTimeout(cfg::TLS_HANDSHAKE_TIMEOUT_MS);
   // Small buffers need server-side MFLN (api.github.com supports it).
   if (c.probeMaxFragmentLength(HOST, 443, 512)) {
     c.setBufferSizes(512, 512);
@@ -41,6 +41,7 @@ bool openTls(BearSSL::WiFiClientSecure& c) {
     snprintf(githubLastError, sizeof(githubLastError), "connect: %s", err);
     return false;
   }
+  c.setTimeout(cfg::HTTP_TIMEOUT_MS);
   return true;
 }
 

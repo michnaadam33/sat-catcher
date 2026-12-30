@@ -27,6 +27,7 @@ constexpr uint32_t PUSH_EARLY_PACKETS = 40;                // push early after t
 constexpr uint32_t PUSH_EARLY_MIN_MS = 15 * MINUTE_MS;     // ...but not more often than this
 constexpr uint32_t SAVE_MIN_INTERVAL_MS = 1 * MINUTE_MS;   // limits LittleFS (flash) writes
 constexpr uint32_t HTTP_TIMEOUT_MS = 8 * SECOND_MS;
+constexpr uint32_t TLS_HANDSHAKE_TIMEOUT_MS = 15 * SECOND_MS;  // GitHub itself gives up after ~10 s
 constexpr uint32_t WIFI_CONNECT_TIMEOUT_MS = 30 * SECOND_MS;
 
 constexpr size_t MAX_SATS = 96;  // satellites ever listened to
